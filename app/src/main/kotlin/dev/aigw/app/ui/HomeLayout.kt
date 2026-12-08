@@ -5,8 +5,8 @@ import dev.aigw.core.store.KeyValueStore
 /**
  * 首页可摆放的组件。
  *
- * **声明顺序就是默认布局**（与 2.31.0 正式版一致）：
- * 网关状态 → 调度拓扑 → 指标网格 → 消耗趋势 → 快捷操作 → 上游配额池。
+ * **声明顺序就是默认布局**：网关状态 → 快捷操作 → 指标网格 → 调度拓扑 → 消耗趋势 → 上游配额池。
+ * 3 代把「快捷操作」提到状态卡之后：它是一级动作入口，压在趋势图下面等于让人先看完数据再找按钮。
  * 其余组件（今日用量/最近路由/上下文容量）默认隐藏，用户自行添加。
  *
  * 新增组件只需在此追加一项并在 [HomeScreen] 的 `when` 里补一个分支，无需改动存储。
@@ -15,17 +15,17 @@ enum class HomeWidget(val title: String) {
     /** 服务状态、接入地址与启停。 */
     STATUS("网关状态"),
 
-    /** 供应商分发拓扑。 */
-    TOPOLOGY("调度拓扑"),
+    /** 批量签到、任务中心、刷新额度。 */
+    ACTIONS("快捷操作"),
 
     /** 账号就绪、模型数等 2×3 网格。 */
     METRICS("指标网格"),
 
+    /** 供应商分发拓扑。 */
+    TOPOLOGY("调度拓扑"),
+
     /** 近 14 天消耗趋势。 */
     TREND("消耗趋势"),
-
-    /** 批量签到、任务中心、刷新额度。 */
-    ACTIONS("快捷操作"),
 
     /** 各账号的上游配额包。 */
     ANTIGRAVITY("上游配额池"),
@@ -51,6 +51,7 @@ class HomeLayoutStore(private val store: KeyValueStore) {
     /**
      * 布局代次。改次意味着默认布局换过，需要丢弃旧的用户布局。
      * 2：默认布局改为 2.31.0 正式版的排列（网关状态/拓扑/指标/趋势/快捷操作/配额池）。
+     * 3：快捷操作提到状态卡之后（ChatGPT 版式）。
      */
     private fun migrateIfNeeded() {
         if (store.read(KEY_VERSION) == LAYOUT_VERSION) return
@@ -98,7 +99,7 @@ class HomeLayoutStore(private val store: KeyValueStore) {
         const val KEY_ORDER = "settings/home.order"
         const val KEY_HIDDEN = "settings/home.hidden"
         const val KEY_VERSION = "settings/home.layoutVersion"
-        const val LAYOUT_VERSION = "2"
+        const val LAYOUT_VERSION = "3"
 
         val DEFAULT_HIDDEN = setOf(HomeWidget.SUMMARY, HomeWidget.LAST_CALL, HomeWidget.CONTEXT)
     }

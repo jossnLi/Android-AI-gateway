@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -155,6 +156,8 @@ private fun HomeDesignTopBar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            // 页面是 edge-to-edge 的：不自己让出状态栏，顶栏会和系统图标、挖孔压在一条线上
+            .statusBarsPadding()
             .height(46.dp)
             .padding(start = 16.dp, end = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -645,7 +648,8 @@ private fun TileNote(text: String, highlight: Boolean = false) {
 private fun Sparkline(values: List<Float>) {
     val color = MaterialTheme.colorScheme.primary
     Canvas(Modifier.width(54.dp).height(24.dp)) {
-        if (values.size < 2) return@Canvas
+        // 一天数据画不出走势；全 0 时也不要画一条贴底的直线，那看起来像误画的横线
+        if (values.size < 2 || values.all { it <= 0f }) return@Canvas
         val maxValue = values.max().coerceAtLeast(1f)
         val minValue = values.min()
         val span = (maxValue - minValue).coerceAtLeast(1f)
