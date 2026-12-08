@@ -13,8 +13,10 @@ name: 同步上游并发布 APK
 # 另一条硬限制：GITHUB_TOKEN 没有 workflows 权限（官方可用权限清单里没有这一项），所以上游
 # 对 .github/workflows/** 的任何改动都会让 push 被拒 —— 合并后该目录一律回退到 fork 版本。
 on:
-  schedule:
-    - cron: '17 * * * *'   # 每小时一次（UTC，避开整点），并按需在仓库设置里关闭
+  # 定时同步在本仓库关闭：这是个人仓库，没有配置发版用的 keystore secrets 与上游更新源，
+  # 每小时自动跑只会持续失败。需要时手动点 Run workflow。
+  # schedule:
+  #   - cron: '17 * * * *'   # 每小时一次（UTC，避开整点），并按需在仓库设置里关闭
   workflow_dispatch:
     inputs:
       force_release:

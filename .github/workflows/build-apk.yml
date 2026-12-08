@@ -1,0 +1,51 @@
+name: Build APK
+
+# 个人 fork 的构建工作流：push 到 main 或手动触发，云端打 release 包并以 artifact 形式留下。
+#
+# 与上游 build-release.yml 的区别：不读 keystore secrets（新仓库没有这些 secret），
+# 因此产出的 app-release-unsigned.apk 未签名，仅供本机 `adb install` 前自行签名或真机旁路验证。
+# 需要签名包时，在仓库 Settings → Secrets 里补齐 KEYSTORE_BASE64 / KEYSTORE_PASSWORD /
+# KEY_ALIAS / KEY_PASSWORD 后改用 build-release.yml。
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-37.0 build-tools;36.0.0'
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: 编译 release APK
+        run: ./gradlew :app:assembleRelease --console=plain --no-daemon
+
+      - name: 收集产物
+        run: |
+          mkdir -p out
+          find app/build/outputs/apk/release -name '*.apk' -exec cp {} out/ \;
+          ls -l out
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: ai-gateway-apk
+          path: out/*.apk
+          if-no-files-found: error
+          retention-days: 14

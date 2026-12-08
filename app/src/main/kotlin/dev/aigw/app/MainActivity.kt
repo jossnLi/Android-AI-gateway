@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -124,6 +125,7 @@ import dev.aigw.app.ui.providers.ProviderUiRegistry
 import dev.aigw.app.ui.theme.AiGatewayTheme
 import dev.aigw.app.ui.theme.AppColors
 import dev.aigw.app.ui.theme.LocalAppColors
+import dev.aigw.app.ui.theme.LocalUiStyle
 import dev.aigw.app.ui.theme.UiStyle
 import top.yukonga.miuix.kmp.basic.NavigationBarDefaults
 import top.yukonga.miuix.kmp.basic.NavigationBarItem
@@ -234,9 +236,11 @@ private fun AppRoot(viewModel: AppViewModel, state: AppUiState) {
         }
     }
 
-    // Miuix 风格自带 HyperOS 底栏，不再叠加悬浮玻璃栏（那套是为黑金风格做的）
+    // Miuix 风格自带 HyperOS 底栏，不再叠加悬浮玻璃栏（那套是为黑金风格做的）；
+    // ChatGPT 风格用贴边的白/深灰底栏，也不要毛玻璃胶囊
     val miuix = state.uiStyle == UiStyle.Miuix
-    val floatingNav = state.floatingNavBar && !miuix
+    val chatgpt = state.uiStyle == UiStyle.ChatGPT
+    val floatingNav = state.floatingNavBar && !miuix && !chatgpt
     CompositionLocalProvider(LocalBottomContentPadding provides if (floatingNav) 78.dp else 0.dp) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -505,25 +509,43 @@ private fun MiuixNavBar(tab: Tab, subPage: SubPage?, onSelect: (Tab) -> Unit) {
     }
 }
 
-/** 贴边底栏（默认）。 */
+/** 贴边底栏（默认）。ChatGPT 风格下选中项用正文色而不是金色。 */
 @Composable
 private fun DockedNavBar(tab: Tab, subPage: SubPage?, onSelect: (Tab) -> Unit) {
-    val selectedGold = LocalAppColors.current.goldStart
-    NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-        Tab.entries.forEach { item ->
-            NavigationBarItem(
-                selected = subPage == null && tab == item,
-                onClick = { onSelect(item) },
-                icon = { Icon(item.icon, contentDescription = item.label) },
-                label = { Text(item.label) },
-                colors = NavigationBarItemDefaults.colors(
-                    indicatorColor = Color.Transparent,
-                    selectedIconColor = selectedGold,
-                    selectedTextColor = selectedGold,
-                    unselectedIconColor = Color(0xFF777777),
-                    unselectedTextColor = Color(0xFF777777),
-                ),
-            )
+    val chatgpt = LocalUiStyle.current == UiStyle.ChatGPT
+    val selectedColor = if (chatgpt) {
+        MaterialTheme.colorScheme.onSurface
+    } else {
+        LocalAppColors.current.goldStart
+    }
+    val unselectedColor = if (chatgpt) {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    } else {
+        Color(0xFF777777)
+    }
+    // ChatGPT 的底栏是纯白 + 一条 1px 顶边线，和内容区的暖纸底拉开一层，不靠灰底分隔
+    Column {
+        if (chatgpt) {
+            HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outline)
+        }
+        NavigationBar(
+            containerColor = MaterialTheme.colorScheme.surface,
+        ) {
+            Tab.entries.forEach { item ->
+                NavigationBarItem(
+                    selected = subPage == null && tab == item,
+                    onClick = { onSelect(item) },
+                    icon = { Icon(item.icon, contentDescription = item.label) },
+                    label = { Text(item.label) },
+                    colors = NavigationBarItemDefaults.colors(
+                        indicatorColor = Color.Transparent,
+                        selectedIconColor = selectedColor,
+                        selectedTextColor = selectedColor,
+                        unselectedIconColor = unselectedColor,
+                        unselectedTextColor = unselectedColor,
+                    ),
+                )
+            }
         }
     }
 }

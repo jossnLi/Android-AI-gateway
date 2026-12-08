@@ -154,14 +154,22 @@ class AppearanceStore(private val store: KeyValueStore) {
         store.write(KEY_FLOATING_NAV, if (enabled) "1" else "0")
     }
 
-    /** 界面风格；未写过或值非法时回落默认黑金。 */
+    /** 界面风格；未写过或值非法时回落默认的 ChatGPT 风格。 */
     fun uiStyle(): UiStyle = when (store.read(KEY_UI_STYLE)) {
+        "default" -> UiStyle.Default
         "miuix" -> UiStyle.Miuix
-        else -> UiStyle.Default
+        else -> UiStyle.ChatGPT
     }
 
     fun setUiStyle(style: UiStyle) {
-        store.write(KEY_UI_STYLE, if (style == UiStyle.Miuix) "miuix" else "default")
+        store.write(
+            KEY_UI_STYLE,
+            when (style) {
+                UiStyle.Default -> "default"
+                UiStyle.Miuix -> "miuix"
+                UiStyle.ChatGPT -> "chatgpt"
+            },
+        )
     }
 
     companion object {
@@ -382,8 +390,8 @@ data class AppUiState(
     val homeHidden: Set<HomeWidget> = emptySet(),
     /** 底部导航是否悬浮（主题设置里的开关，默认关闭）。 */
     val floatingNavBar: Boolean = false,
-    /** 界面风格：默认黑金或 Miuix（HyperOS）。 */
-    val uiStyle: UiStyle = UiStyle.Default,
+    /** 界面风格：ChatGPT（默认）、黑金或 Miuix（HyperOS）。 */
+    val uiStyle: UiStyle = UiStyle.ChatGPT,
 ) {
     /** 某个供应商的账号。 */
     fun accountsOf(providerId: String): List<AccountStatus> = accounts.filter { it.providerId == providerId }
@@ -1192,7 +1200,7 @@ class AppViewModel(
     fun resetAppearance() {
         persistAppearanceJob?.cancel()
         _state.value = _state.value.copy(
-            uiStyle = UiStyle.Default,
+            uiStyle = UiStyle.ChatGPT,
             themeMode = ThemeMode.System,
             backgroundOverride = null,
             goldStart = defaultAppColors.goldStart,

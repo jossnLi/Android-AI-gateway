@@ -41,6 +41,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.aigw.app.ui.theme.LocalAppColors
+import dev.aigw.app.ui.theme.LocalUiStyle
+import dev.aigw.app.ui.theme.UiStyle
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
@@ -186,6 +188,25 @@ private fun EditableWidgetFrame(
 /** 编辑态按钮：与原状态胶囊同高，避免页头高度在进入/退出编辑时跳动。 */
 @Composable
 internal fun HomeEditAction(editing: Boolean, onClick: () -> Unit) {
+    // ChatGPT 风格的页头动作是 40dp 圆形图标按钮；描边胶囊摆在半粗标题旁边会显得零碎
+    if (LocalUiStyle.current == UiStyle.ChatGPT) {
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .clickable(onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                if (editing) Icons.Filled.Close else Icons.Filled.Edit,
+                contentDescription = if (editing) "完成" else "编辑首页",
+                tint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+        return
+    }
     Row(
         modifier = Modifier
             .clip(CircleShape)

@@ -11,10 +11,11 @@ enum class ThemeMode { Light, Dark, System }
 /**
  * 界面风格。
  *
- * [Default] 是本仓自建的黑金编辑排版；[Miuix] 换成小米 HyperOS（Miuix 组件库）的观感。
- * 两套风格共用同一批页面与公共组件，差异集中在主题令牌与 [dev.aigw.app.ui.Components] 里的分流上。
+ * [Default] 是本仓自建的黑金编辑排版；[Miuix] 换成小米 HyperOS（Miuix 组件库）的观感；
+ * [ChatGPT] 是 ChatGPT 风格：白底/近黑底、灰面板、黑字、绿色仅作强调，按钮全部为胶囊。
+ * 三套风格共用同一批页面与公共组件，差异集中在主题令牌与 [dev.aigw.app.ui.Components] 里的分流上。
  */
-enum class UiStyle { Default, Miuix }
+enum class UiStyle { Default, Miuix, ChatGPT }
 
 /**
  * 用户可自定义的外观色。
@@ -55,11 +56,20 @@ val MiuixBlue = Color(0xFF3482FF)
 /** Miuix 风格的强调色。用户自定义的金色渐变在这套风格下不生效，避免与 HyperOS 观感冲突。 */
 val miuixAppColors = AppColors(MiuixBlue, MiuixBlue)
 
+/** ChatGPT 品牌绿：松绿，浅底上比亮绿更稳，也只用作强调。 */
+val ChatGPTGreen = Color(0xFF1E7A5C)
+
+/** ChatGPT 风格的深绿，对应原「金色文字」的位置。 */
+val ChatGPTGreenDark = Color(0xFF155C45)
+
+/** ChatGPT 风格的强调色；自定义金与底色覆盖在这套风格下同样不生效。 */
+val chatgptAppColors = AppColors(ChatGPTGreen, ChatGPTGreenDark)
+
 /** 当前生效的外观色；由 [AiGatewayTheme] 提供，UI 里用 `LocalAppColors.current` 读取。 */
-val LocalAppColors = staticCompositionLocalOf { defaultAppColors }
+val LocalAppColors = staticCompositionLocalOf { chatgptAppColors }
 
 /** 当前界面风格；由 [AiGatewayTheme] 提供，公共组件用它决定渲染成哪套样式。 */
-val LocalUiStyle = staticCompositionLocalOf { UiStyle.Default }
+val LocalUiStyle = staticCompositionLocalOf { UiStyle.ChatGPT }
 
 /**
  * 解析 `#RRGGBB` 或 `RRGGBB`（大小写不敏感）为不透明颜色；非法输入返回 null。

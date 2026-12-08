@@ -34,6 +34,7 @@ fun ThemeSettingsScreen(
     onBack: () -> Unit,
 ) {
     val miuix = state.uiStyle == UiStyle.Miuix
+    val chatgpt = state.uiStyle == UiStyle.ChatGPT
     PageScaffold(
         title = "主题设置",
         subtitle = "界面风格 · 明暗模式 · 配色",
@@ -41,7 +42,9 @@ fun ThemeSettingsScreen(
     ) {
         EditorialGroupHeader("01", "界面风格")
         SectionCard(enterIndex = 0) {
-            ModeChoice("默认", state.uiStyle == UiStyle.Default) { viewModel.setUiStyle(UiStyle.Default) }
+            ModeChoice("ChatGPT", state.uiStyle == UiStyle.ChatGPT) { viewModel.setUiStyle(UiStyle.ChatGPT) }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            ModeChoice("默认（黑金）", state.uiStyle == UiStyle.Default) { viewModel.setUiStyle(UiStyle.Default) }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             ModeChoice("Miuix", state.uiStyle == UiStyle.Miuix) { viewModel.setUiStyle(UiStyle.Miuix) }
         }
@@ -55,9 +58,9 @@ fun ThemeSettingsScreen(
             ModeChoice("浅色", state.themeMode == ThemeMode.Light) { viewModel.setThemeMode(ThemeMode.Light) }
         }
 
-        // Miuix 用固定的 HyperOS 蓝：动态取色、自定义金与玻璃悬浮栏在这套风格下都不生效，
-        // 留着开关却看不出变化比不显示更让人困惑。
-        if (!miuix) {
+        // Miuix 用固定的 HyperOS 蓝、ChatGPT 用固定的品牌绿：动态取色、自定义金与玻璃悬浮栏
+        // 在这两套风格下都不生效，留着开关却看不出变化比不显示更让人困惑。
+        if (!miuix && !chatgpt) {
             EditorialGroupHeader("03", "配色")
             SectionCard(enterIndex = 2) {
                 SwitchRow(
@@ -105,8 +108,8 @@ fun ThemeSettingsScreen(
             }
         }
 
-        EditorialGroupHeader(if (miuix) "03" else "06", "恢复默认")
-        SectionCard(enterIndex = if (miuix) 3 else 5) {
+        EditorialGroupHeader(if (miuix || chatgpt) "03" else "06", "恢复默认")
+        SectionCard(enterIndex = if (miuix || chatgpt) 3 else 5) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()

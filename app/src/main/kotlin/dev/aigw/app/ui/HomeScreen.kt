@@ -131,6 +131,27 @@ fun HomeScreen(
         return
     }
 
+    // ChatGPT 风格首页用固定版式（暖纸 + 卡片），组件顺序仍走 homeOrder：
+    // STATUS/ACTIONS/METRICS/TOPOLOGY/TREND 五块换成新版式，其余组件沿用旧卡片。
+    if (LocalUiStyle.current == UiStyle.ChatGPT) {
+        HomeDesignScreen(
+            state = state,
+            onStart = ::startWithNotificationPermission,
+            onStop = { viewModel.stopGateway() },
+            onCopy = ::copy,
+            onCheckin = { viewModel.checkinAll() },
+            onRefreshCredits = { viewModel.refreshAllCredits() },
+            openTaskCenter = openTaskCenter,
+            openLogs = openLogs,
+            openUsage = openUsage,
+            onEdit = { editing = true },
+            onDismissOutcome = { viewModel.dismissBatchOutcome() },
+        ) { widget ->
+            HomeWidgetContent(widget, state, viewModel, ::startWithNotificationPermission, ::copy, openTaskCenter, openLogs, openUsage)
+        }
+        return
+    }
+
     PageScaffold(
         title = "ai-gateway",
         subtitle = "本地 OpenAI 兼容网关",
@@ -396,18 +417,19 @@ private fun ActionButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val shape = MaterialTheme.shapes.medium
-    // HyperOS 的主按钮是蓝色填充；黑金那套用黑底反白
+    // HyperOS 的主按钮是蓝色填充；黑金那套用黑底反白；ChatGPT 用胶囊 + 黑/白反色
     val miuix = LocalUiStyle.current == UiStyle.Miuix
+    val chatgpt = LocalUiStyle.current == UiStyle.ChatGPT
+    val shape = if (chatgpt) CircleShape else MaterialTheme.shapes.medium
     val fill = if (miuix) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
     Box(
         modifier = modifier
             .clip(shape)
             .then(
-                if (primary) {
-                    Modifier.background(fill)
-                } else {
-                    Modifier.border(1.dp, MaterialTheme.colorScheme.outline, shape)
+                when {
+                    primary -> Modifier.background(fill)
+                    chatgpt -> Modifier.background(MaterialTheme.colorScheme.surfaceVariant)
+                    else -> Modifier.border(1.dp, MaterialTheme.colorScheme.outline, shape)
                 },
             )
             .clickable(onClick = onClick)

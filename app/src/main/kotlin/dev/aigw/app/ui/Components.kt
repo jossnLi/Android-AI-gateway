@@ -82,7 +82,7 @@ fun accountCreditsText(account: AccountStatus): String = when {
         ?: if (CreditUnit.isCredits(account.creditUnit)) formatCount(account.credits) else "${account.credits} ${account.creditUnit}"
 }
 
-/** 编辑式页头：左侧大标题 + 副标题 + 金色短下划线，右侧动作；[leading]（二级页返回）在标题行左侧。 */
+/** 编辑式页头：左侧大标题 + 副标题 + 金色短下划线（ChatGPT 风格无下划线），右侧动作；[leading]（二级页返回）在标题行左侧。 */
 @Composable
 fun PageHeader(
     title: String,
@@ -93,13 +93,20 @@ fun PageHeader(
 ) {
     val gold = LocalAppColors.current.goldStart
     val miuix = LocalUiStyle.current == UiStyle.Miuix
+    // ChatGPT 风格：没有金色下划线，标题用 SemiBold 且不加字距（与 ChatGPT 的页头一致）
+    val chatgpt = LocalUiStyle.current == UiStyle.ChatGPT
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
-            .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+            .padding(
+                start = 20.dp,
+                end = 20.dp,
+                top = if (chatgpt) 10.dp else 8.dp,
+                bottom = if (chatgpt) 14.dp else 12.dp,
+            ),
+        verticalArrangement = Arrangement.spacedBy(if (chatgpt) 0.dp else 6.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -107,13 +114,29 @@ fun PageHeader(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             leading?.invoke()
-            Column(Modifier.weight(1f)) {
+            // 标题块整体垂直居中：标题与副标题贴在一起，不再靠 6dp 空隙硬撑
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(if (chatgpt) 3.dp else 0.dp),
+            ) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.headlineMedium,
-                    // HyperOS 的大标题是粗体无字距；黑金那套则是细体+字距的编辑排版
-                    fontWeight = if (miuix) FontWeight.Bold else FontWeight.Light,
-                    letterSpacing = if (miuix) 0.sp else 0.5.sp,
+                    style = if (chatgpt) {
+                        MaterialTheme.typography.headlineSmall
+                    } else {
+                        MaterialTheme.typography.headlineMedium
+                    },
+                    // HyperOS 的大标题是粗体无字距；黑金那套是细体+字距的编辑排版；
+                    // ChatGPT 介于两者之间：半粗、无字距、不加装饰
+                    fontWeight = when {
+                        miuix -> FontWeight.Bold
+                        chatgpt -> FontWeight.SemiBold
+                        else -> FontWeight.Light
+                    },
+                    letterSpacing = when {
+                        miuix || chatgpt -> 0.sp
+                        else -> 0.5.sp
+                    },
                     color = MaterialTheme.colorScheme.onBackground,
                     maxLines = 1,
                     modifier = if (onTitleClick != null) {
@@ -125,7 +148,7 @@ fun PageHeader(
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    letterSpacing = if (miuix) 0.sp else 0.6.sp,
+                    letterSpacing = if (miuix || chatgpt) 0.sp else 0.6.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                 )
@@ -137,11 +160,12 @@ fun PageHeader(
                 actions()
             }
         }
-        if (!miuix) {
+        if (!miuix && !chatgpt) {
             Box(Modifier.size(width = 64.dp, height = 3.dp).background(gold))
         }
     }
-    if (!miuix) {
+    // ChatGPT 的页头与内容之间只留间距，不压一条硬分隔线：白底上那条线像把页面切了一刀
+    if (!miuix && !chatgpt) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
@@ -201,6 +225,8 @@ fun SectionCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val miuix = LocalUiStyle.current == UiStyle.Miuix
+    // ChatGPT 风格的卡片：更圆的圆角 + 更淡的分隔线，内边距略收，接近它的灰面板
+    val chatgpt = LocalUiStyle.current == UiStyle.ChatGPT
     val base = Modifier
         .fillMaxWidth()
         .then(if (enterIndex != null) Modifier.staggeredAppear(enterIndex) else Modifier)
@@ -221,10 +247,15 @@ fun SectionCard(
         modifier = base
             .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.large),
+            .border(
+                width = 1.dp,
+                color = if (chatgpt) MaterialTheme.colorScheme.outlineVariant
+                else MaterialTheme.colorScheme.outline,
+                shape = MaterialTheme.shapes.large,
+            ),
     ) {
         Column(
-            modifier = Modifier.padding(18.dp),
+            modifier = Modifier.padding(if (chatgpt) 16.dp else 18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             content = content,
         )
@@ -326,12 +357,17 @@ private fun PagerChip(text: String, enabled: Boolean, onClick: () -> Unit) {
 fun StatusChip(running: Boolean) {
     val gold = LocalAppColors.current.goldStart
     val miuix = LocalUiStyle.current == UiStyle.Miuix
+    // ChatGPT 的状态胶囊是浅灰底、无描边（白底上描边会显得脏）
+    val chatgpt = LocalUiStyle.current == UiStyle.ChatGPT
     Row(
         modifier = Modifier
             .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surface)
+            .background(
+                if (chatgpt) MaterialTheme.colorScheme.surfaceVariant
+                else MaterialTheme.colorScheme.surface,
+            )
             .then(
-                if (miuix) {
+                if (miuix || chatgpt) {
                     Modifier
                 } else {
                     Modifier.border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
@@ -400,11 +436,14 @@ fun ChoiceChip(
     onClick: () -> Unit,
 ) {
     val miuix = LocalUiStyle.current == UiStyle.Miuix
+    // ChatGPT 的分段控件：未选中是浅灰填充无描边，选中是近黑（深色下为近白）反色
+    val chatgpt = LocalUiStyle.current == UiStyle.ChatGPT
     // Miuix 的分段控件是浅灰底选中态，不再用「黑底反白」那套
     val container by animateColorAsState(
         targetValue = when {
             selected && miuix -> MaterialTheme.colorScheme.primary
             selected -> MaterialTheme.colorScheme.onSurface
+            chatgpt -> MaterialTheme.colorScheme.surfaceVariant
             else -> MaterialTheme.colorScheme.surface
         },
         animationSpec = tween(200),
@@ -421,7 +460,7 @@ fun ChoiceChip(
             .clip(CircleShape)
             .background(container)
             .then(
-                if (miuix && selected) {
+                if ((miuix && selected) || chatgpt) {
                     Modifier
                 } else {
                     Modifier.border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
@@ -468,19 +507,27 @@ fun AppSwitch(
 @Composable
 fun AddressTile(value: String, onCopy: () -> Unit) {
     val miuix = LocalUiStyle.current == UiStyle.Miuix
+    val chatgpt = LocalUiStyle.current == UiStyle.ChatGPT
+    val shape = RoundedCornerShape(
+        when {
+            chatgpt -> 14.dp
+            miuix -> 12.dp
+            else -> 8.dp
+        },
+    )
     Text(
         text = value,
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(if (miuix) 12.dp else 8.dp))
+            .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .then(
-                if (miuix) {
+                if (miuix || chatgpt) {
                     Modifier
                 } else {
-                    Modifier.border(1.dp, MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(8.dp))
+                    Modifier.border(1.dp, MaterialTheme.colorScheme.surfaceContainerHighest, shape)
                 },
             )
             .clickable(onClick = onCopy)
@@ -517,6 +564,22 @@ fun OutlineActionButton(
         ) {
             Text(text = text, style = MaterialTheme.typography.labelLarge)
         }
+        return
+    }
+    // ChatGPT 的次要按钮是浅灰胶囊、无描边
+    if (LocalUiStyle.current == UiStyle.ChatGPT) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center,
+            modifier = modifier
+                .fillMaxWidth()
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .clickable(onClick = onClick)
+                .padding(vertical = 14.dp),
+        )
         return
     }
     Text(
@@ -560,11 +623,12 @@ fun EmptyHint(
 /** 小灰大写小节标签（中文 · ENGLISH）。 */
 @Composable
 fun SectionLabel(text: String) {
+    val chatgpt = LocalUiStyle.current == UiStyle.ChatGPT
     Text(
         text = text,
         style = MaterialTheme.typography.labelMedium,
-        fontWeight = FontWeight.SemiBold,
-        letterSpacing = 1.2.sp,
+        fontWeight = if (chatgpt) FontWeight.Medium else FontWeight.SemiBold,
+        letterSpacing = if (chatgpt) 0.sp else 1.2.sp,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(start = 2.dp, top = 2.dp),
     )
@@ -574,6 +638,7 @@ fun SectionLabel(text: String) {
 @Composable
 fun SectionHeader(title: String, action: String? = null, onAction: (() -> Unit)? = null) {
     val goldText = LocalAppColors.current.goldText
+    val chatgpt = LocalUiStyle.current == UiStyle.ChatGPT
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -582,8 +647,8 @@ fun SectionHeader(title: String, action: String? = null, onAction: (() -> Unit)?
         Text(
             text = title,
             style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = 1.2.sp,
+            fontWeight = if (chatgpt) FontWeight.Medium else FontWeight.SemiBold,
+            letterSpacing = if (chatgpt) 0.sp else 1.2.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
         )
@@ -603,22 +668,29 @@ fun SectionHeader(title: String, action: String? = null, onAction: (() -> Unit)?
 fun EditorialGroupHeader(index: String, title: String, meta: String? = null) {
     val gold = LocalAppColors.current.goldStart
     val miuix = LocalUiStyle.current == UiStyle.Miuix
+    // ChatGPT 风格不摆金色竖条，分组标题就是一行灰字（与它的设置分节一致）
+    val chatgpt = LocalUiStyle.current == UiStyle.ChatGPT
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        if (!miuix) {
+        if (!miuix && !chatgpt) {
             Box(Modifier.size(width = 4.dp, height = 15.dp).background(gold))
         }
         Text(
-            // HyperOS 的分组标题只有标题本身，不摆序号与英文对照
-            text = if (miuix) title else "$index / $title",
+            // HyperOS 的分组标题只有标题本身，不摆序号与英文对照；
+            // ChatGPT 同样不显示序号，也不再拉字距
+            text = if (miuix || chatgpt) title else "$index / $title",
             style = MaterialTheme.typography.labelMedium,
-            fontWeight = if (miuix) FontWeight.Medium else FontWeight.SemiBold,
-            letterSpacing = if (miuix) 0.sp else 1.2.sp,
+            fontWeight = when {
+                miuix -> FontWeight.Medium
+                chatgpt -> FontWeight.Medium
+                else -> FontWeight.SemiBold
+            },
+            letterSpacing = if (miuix || chatgpt) 0.sp else 1.2.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f).then(if (miuix) Modifier.padding(start = 4.dp) else Modifier),
+            modifier = Modifier.weight(1f).then(if (miuix || chatgpt) Modifier.padding(start = 2.dp) else Modifier),
         )
         if (meta != null) {
             Text(meta, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
