@@ -1,4 +1,5 @@
 package dev.aigw.app.ui
+import dev.aigw.app.ui.theme.AppType
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -185,7 +186,7 @@ private fun HomeDesignTopBar(
         ) {
             Text(
                 text = "ai",
-                style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp, letterSpacing = (-0.3).sp),
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = AppType.Label, letterSpacing = (-0.3).sp),
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.surface,
             )
@@ -194,13 +195,13 @@ private fun HomeDesignTopBar(
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 text = "ai-gateway",
-                style = MaterialTheme.typography.titleSmall.copy(fontSize = 13.sp, letterSpacing = (-0.2).sp),
+                style = MaterialTheme.typography.titleSmall.copy(fontSize = AppType.Sub, letterSpacing = (-0.2).sp),
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
                 text = "本地 OpenAI 兼容网关",
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp),
+                style = MaterialTheme.typography.labelSmall,
                 color = muted(),
             )
         }
@@ -304,14 +305,14 @@ private fun GatewayHero(
             Spacer(Modifier.width(8.dp))
             Text(
                 text = if (state.running) "运行中" else "已停止",
-                style = MaterialTheme.typography.headlineSmall.copy(fontSize = 21.sp, letterSpacing = (-0.5).sp),
+                style = MaterialTheme.typography.headlineSmall.copy(fontSize = AppType.Title, letterSpacing = (-0.5).sp),
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
                 text = ":${state.port}",
                 style = MaterialTheme.typography.bodyMedium.copy(
-                    fontSize = 11.sp,
+                    fontSize = AppType.Label,
                     fontFamily = FontFamily.Monospace,
                 ),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -327,7 +328,7 @@ private fun GatewayHero(
 
         Text(
             text = meta,
-            style = MaterialTheme.typography.bodySmall.copy(fontSize = 9.sp),
+            style = MaterialTheme.typography.bodySmall.copy(fontSize = AppType.Caption),
             color = muted(),
         )
 
@@ -359,7 +360,7 @@ private fun HeroButton(text: String, filled: Boolean, onClick: () -> Unit) {
     ) {
         Text(
             text = text,
-            style = MaterialTheme.typography.labelLarge.copy(fontSize = 10.5.sp),
+            style = MaterialTheme.typography.labelLarge.copy(fontSize = AppType.Caption),
             fontWeight = FontWeight.SemiBold,
             color = if (filled) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.onSurface,
         )
@@ -380,14 +381,14 @@ private fun AddressLine(label: String, value: String, onCopy: () -> Unit) {
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp),
+            style = MaterialTheme.typography.labelSmall,
             color = muted(),
             modifier = Modifier.width(32.dp),
         )
         Text(
             text = value,
             style = MaterialTheme.typography.bodySmall.copy(
-                fontSize = 10.sp,
+                fontSize = AppType.Label,
                 fontFamily = FontFamily.Monospace,
             ),
             color = MaterialTheme.colorScheme.onSurface,
@@ -484,7 +485,7 @@ private fun QuickTile(
         Spacer(Modifier.height(5.dp))
         Text(
             text = label,
-            style = MaterialTheme.typography.labelMedium.copy(fontSize = 9.sp),
+            style = MaterialTheme.typography.labelMedium.copy(fontSize = AppType.Label),
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
@@ -503,7 +504,7 @@ private fun SectionTitleRow(title: String, trailing: String?) {
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.titleSmall.copy(fontSize = 10.5.sp),
+            style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface,
         )
@@ -511,7 +512,7 @@ private fun SectionTitleRow(title: String, trailing: String?) {
         if (trailing != null) {
             Text(
                 text = trailing,
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp),
+                style = MaterialTheme.typography.labelSmall,
                 color = muted(),
             )
         }
@@ -570,7 +571,7 @@ private fun TodayOverview(state: AppUiState, openUsage: () -> Unit) {
                                 TileValue("${state.pool.usable}")
                                 Text(
                                     text = "/${state.pool.total}",
-                                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 10.sp),
+                                    style = MaterialTheme.typography.titleMedium.copy(fontSize = AppType.Caption),
                                     fontWeight = FontWeight.SemiBold,
                                     color = muted(),
                                     modifier = Modifier.padding(start = 1.dp, bottom = 2.dp),
@@ -619,7 +620,7 @@ private fun MetricTile(modifier: Modifier = Modifier, content: @Composable () ->
 private fun TileLabel(text: String) {
     Text(
         text = text,
-        style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.7.sp),
+        style = MaterialTheme.typography.labelSmall,
         color = muted(),
     )
 }
@@ -628,7 +629,7 @@ private fun TileLabel(text: String) {
 private fun TileValue(text: String, accent: Boolean = false) {
     Text(
         text = text,
-        style = MaterialTheme.typography.headlineSmall.copy(fontSize = 20.sp, letterSpacing = (-0.5).sp),
+        style = MaterialTheme.typography.headlineSmall.copy(fontSize = AppType.Title, letterSpacing = (-0.5).sp),
         fontWeight = FontWeight.Bold,
         color = if (accent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
         maxLines = 1,
@@ -639,7 +640,7 @@ private fun TileValue(text: String, accent: Boolean = false) {
 private fun TileNote(text: String, highlight: Boolean = false) {
     Text(
         text = text,
-        style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.7.sp),
+        style = MaterialTheme.typography.labelSmall,
         color = if (highlight) MaterialTheme.colorScheme.primary else muted(),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
@@ -736,20 +737,20 @@ private fun DispatchDistribution(state: AppUiState) {
         Row(verticalAlignment = Alignment.Bottom) {
             Text(
                 text = "调度分布",
-                style = MaterialTheme.typography.titleSmall.copy(fontSize = 10.5.sp),
+                style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Spacer(Modifier.weight(1f))
             Text(
                 text = "近 ${state.calls.take(50).size} 次",
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp),
+                style = MaterialTheme.typography.labelSmall,
                 color = muted(),
             )
             if (state.activeRequests.isNotEmpty()) {
                 Text(
                     text = " · ${state.activeRequests.size} 在途",
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp),
+                    style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -760,7 +761,7 @@ private fun DispatchDistribution(state: AppUiState) {
         if (rows.isEmpty()) {
             Text(
                 text = "暂无调度记录",
-                style = MaterialTheme.typography.bodySmall.copy(fontSize = 9.sp),
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = AppType.Caption),
                 color = muted(),
             )
         }
@@ -780,7 +781,7 @@ private fun DispatchDistribution(state: AppUiState) {
                     Spacer(Modifier.width(5.dp))
                     Text(
                         text = row.name,
-                        style = MaterialTheme.typography.labelMedium.copy(fontSize = 9.3.sp),
+                        style = MaterialTheme.typography.labelMedium.copy(fontSize = AppType.Label),
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
@@ -808,7 +809,7 @@ private fun DispatchDistribution(state: AppUiState) {
                 Text(
                     text = "${(row.count * 100.0 / row.total.coerceAtLeast(1)).toInt()}%",
                     style = MaterialTheme.typography.labelSmall.copy(
-                        fontSize = 8.7.sp,
+                        fontSize = AppType.Label,
                         fontFamily = FontFamily.Monospace,
                     ),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -817,7 +818,7 @@ private fun DispatchDistribution(state: AppUiState) {
                 Text(
                     text = if (row.accounts > 0) "${row.usable}/${row.accounts}" else "—",
                     style = MaterialTheme.typography.labelSmall.copy(
-                        fontSize = 8.sp,
+                        fontSize = AppType.Label,
                         fontFamily = FontFamily.Monospace,
                     ),
                     color = muted(),
@@ -855,7 +856,7 @@ private fun ConsumptionTrend(state: AppUiState) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = "消耗趋势",
-                style = MaterialTheme.typography.titleSmall.copy(fontSize = 10.5.sp),
+                style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
             )
@@ -871,7 +872,7 @@ private fun ConsumptionTrend(state: AppUiState) {
                 listOf(0, slice.size / 2, slice.size - 1).distinct().forEach { index ->
                     Text(
                         text = dayLabel(slice.size - 1 - index, slice.lastIndex),
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.3.sp),
+                        style = MaterialTheme.typography.labelSmall,
                         color = muted(),
                     )
                 }
@@ -884,7 +885,7 @@ private fun ConsumptionTrend(state: AppUiState) {
                 Spacer(Modifier.weight(1f))
                 Text(
                     text = "预估 ${String.format(Locale.US, "$%.2f", slice.sumOf { it.costMicros } / 1_000_000.0)}",
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp),
+                    style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -892,7 +893,7 @@ private fun ConsumptionTrend(state: AppUiState) {
         } else {
             Text(
                 text = "暂无足够历史，累积几天后显示趋势",
-                style = MaterialTheme.typography.bodySmall.copy(fontSize = 9.sp),
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = AppType.Caption),
                 color = muted(),
                 modifier = Modifier.padding(vertical = 20.dp),
             )
@@ -928,7 +929,7 @@ private fun SegmentedDays(current: Int, onChange: (Int) -> Unit) {
             ) {
                 Text(
                     text = "$option 天",
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp),
+                    style = MaterialTheme.typography.labelSmall,
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
                     color = if (selected) MaterialTheme.colorScheme.onSurface else muted(),
                 )
@@ -944,7 +945,7 @@ private fun LegendDot(color: Color, text: String) {
         Spacer(Modifier.width(4.dp))
         Text(
             text = text,
-            style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.7.sp),
+            style = MaterialTheme.typography.labelSmall,
             color = muted(),
         )
     }

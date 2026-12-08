@@ -1,4 +1,5 @@
 package dev.aigw.app.ui
+import dev.aigw.app.ui.theme.AppType
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -211,7 +212,7 @@ internal fun HomeTopologyWidget(state: AppUiState, modifier: Modifier = Modifier
                 )
                 Text(
                     text = basisCaption,
-                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 10.sp),
+                    style = MaterialTheme.typography.bodySmall.copy(fontSize = AppType.Caption),
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                 )
             }
@@ -361,7 +362,7 @@ internal fun HomeTopologyWidget(state: AppUiState, modifier: Modifier = Modifier
                             ) {
                                 Text(
                                     text = "+$remainingCount 其它 (${otherUsable}可用)",
-                                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 10.sp),
+                                    style = MaterialTheme.typography.bodySmall.copy(fontSize = AppType.Caption),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
@@ -422,7 +423,7 @@ private fun ProviderBranchRow(
                     if (branch.activeCount > 0) {
                         Text(
                             text = "(${branch.activeCount}在途)",
-                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 9.sp, fontFamily = FontFamily.Monospace),
+                            style = MaterialTheme.typography.bodySmall.copy(fontSize = AppType.Label, fontFamily = FontFamily.Monospace),
                             color = gold,
                             fontWeight = FontWeight.Bold,
                         )
@@ -430,7 +431,7 @@ private fun ProviderBranchRow(
                 }
                 Text(
                     text = "${branch.usableAccounts}/${branch.totalAccounts} 可用",
-                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 10.sp, fontFamily = FontFamily.Monospace),
+                    style = MaterialTheme.typography.bodySmall.copy(fontSize = AppType.Caption, fontFamily = FontFamily.Monospace),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                 )
@@ -551,7 +552,7 @@ private fun GatewayHubNode(
             Spacer(Modifier.height(2.dp))
             Text(
                 text = ":$port",
-                style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp, fontFamily = FontFamily.Monospace),
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = AppType.Label, fontFamily = FontFamily.Monospace),
                 fontWeight = FontWeight.SemiBold,
                 color = if (isRunning) goldEnd else MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -850,7 +851,7 @@ private fun HomeTrendChart(daily: List<UsageStats>, todayStart: Long) {
         drawIntoCanvas { canvas ->
             axisPaint.isAntiAlias = true
             axisPaint.color = labelColor.toArgb()
-            axisPaint.textSize = 9.sp.toPx()
+            axisPaint.textSize = AppType.Micro.toPx()
             axisPaint.textAlign = android.graphics.Paint.Align.RIGHT
             canvas.nativeCanvas.drawText(formatHomeAxis(maxValue), gutterLeft - 6.dp.toPx(), originY, axisPaint)
             axisPaint.textAlign = android.graphics.Paint.Align.CENTER

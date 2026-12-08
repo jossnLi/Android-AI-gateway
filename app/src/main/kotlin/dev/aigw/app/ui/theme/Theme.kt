@@ -257,30 +257,56 @@ private fun ChatGptThemeContent(dark: Boolean, content: @Composable () -> Unit) 
 }
 
 /**
- * 玻璃风格的排版尺度：整体比 Material3 默认大一档。
+ * 全局字号阶梯：**全站只允许这 8 档**。
  *
- * 默认的 bodySmall=12sp / labelSmall=11sp 在 6.7 寸屏上读「网页登录导入，走 SOLO 免费通道（国内 / 国际）」
- * 这类说明明显吃力——正文 12sp 是 iOS 的 footnote 尺寸，不适合当列表副标题。这一档把：
- * 正文抬到 15、辅助说明 13、列表标题 15.5、页头标题 17，行高同步放大（行高 ≈ 字号 1.45 倍），
- * 字号变大但行数不变，页面反而更松、更好扫读。
+ * 之前每一页各自写裸 `fontSize = 8.5.sp / 9.3.sp / 10.5.sp / 21.sp`，同一层级的文字在
+ * 不同页面相差 2～3sp，屏幕上一眼就能看出「没对齐」。这里收敛成等差 8 档（11/12/13/14/15/17/20/28），
+ * 页面与组件一律引用这些token，不再出现裸数值。
+ *
+ * - [Micro] 11：角标、单位、图表轴标签（唯一允许低于 12 的档位）
+ * - [Label] 12：小标签、chip、行内弱信息
+ * - [Caption] 13：说明文字、副标题
+ * - [Sub] 14：次要正文、品牌名
+ * - [Body] 15：正文、卡片标题
+ * - [Heading] 17：区块标题、大正文
+ * - [Title] 20：页面标题、首屏关键状态
+ * - [Display] 28：首屏大数字
+ */
+object AppType {
+    val Micro = 11.sp
+    val Label = 12.sp
+    val Caption = 13.sp
+    val Sub = 14.sp
+    val Body = 15.sp
+    val Heading = 17.sp
+    val Title = 20.sp
+    val Display = 28.sp
+}
+
+/**
+ * 玻璃风格的排版尺度：整体比 Material3 默认大一档，且严格落在 [AppType] 的 8 档上。
+ *
+ * 默认的 bodySmall=12sp / labelSmall=11sp 在 6.7 寸屏上读「网页登录导入，走 SOLO 免费通道」
+ * 这类说明明显吃力——正文 12sp 是 iOS 的 footnote 尺寸，不适合当列表副标题。
+ * 行高统一按字号 ×1.35～1.4 取整，字号变大但行数不变，页面反而更松、更好扫读。
  */
 private fun chatgptTypography(): Typography {
     val base = Typography()
     return Typography(
-        displayLarge = base.displayLarge,
-        displayMedium = base.displayMedium,
-        displaySmall = base.displaySmall,
-        headlineLarge = base.headlineLarge,
-        headlineMedium = base.headlineMedium,
-        headlineSmall = base.headlineSmall,
-        titleLarge = base.titleLarge.copy(fontSize = 20.sp, lineHeight = 28.sp),
-        titleMedium = base.titleMedium.copy(fontSize = 17.sp, lineHeight = 24.sp),
-        titleSmall = base.titleSmall.copy(fontSize = 15.5.sp, lineHeight = 22.sp),
-        bodyLarge = base.bodyLarge.copy(fontSize = 17.sp, lineHeight = 25.sp),
-        bodyMedium = base.bodyMedium.copy(fontSize = 15.sp, lineHeight = 22.sp),
-        bodySmall = base.bodySmall.copy(fontSize = 14.sp, lineHeight = 20.sp),
-        labelLarge = base.labelLarge.copy(fontSize = 15.sp, lineHeight = 20.sp),
-        labelMedium = base.labelMedium.copy(fontSize = 13.5.sp, lineHeight = 18.sp),
-        labelSmall = base.labelSmall.copy(fontSize = 12.5.sp, lineHeight = 17.sp),
+        displayLarge = base.displayLarge.copy(fontSize = AppType.Display, lineHeight = 36.sp),
+        displayMedium = base.displayMedium.copy(fontSize = AppType.Display, lineHeight = 36.sp),
+        displaySmall = base.displaySmall.copy(fontSize = AppType.Display, lineHeight = 36.sp),
+        headlineLarge = base.headlineLarge.copy(fontSize = AppType.Title, lineHeight = 26.sp),
+        headlineMedium = base.headlineMedium.copy(fontSize = AppType.Title, lineHeight = 26.sp),
+        headlineSmall = base.headlineSmall.copy(fontSize = AppType.Title, lineHeight = 26.sp),
+        titleLarge = base.titleLarge.copy(fontSize = AppType.Title, lineHeight = 26.sp),
+        titleMedium = base.titleMedium.copy(fontSize = AppType.Heading, lineHeight = 23.sp),
+        titleSmall = base.titleSmall.copy(fontSize = AppType.Body, lineHeight = 21.sp),
+        bodyLarge = base.bodyLarge.copy(fontSize = AppType.Heading, lineHeight = 24.sp),
+        bodyMedium = base.bodyMedium.copy(fontSize = AppType.Body, lineHeight = 22.sp),
+        bodySmall = base.bodySmall.copy(fontSize = AppType.Sub, lineHeight = 20.sp),
+        labelLarge = base.labelLarge.copy(fontSize = AppType.Sub, lineHeight = 19.sp),
+        labelMedium = base.labelMedium.copy(fontSize = AppType.Caption, lineHeight = 18.sp),
+        labelSmall = base.labelSmall.copy(fontSize = AppType.Label, lineHeight = 16.sp),
     )
 }

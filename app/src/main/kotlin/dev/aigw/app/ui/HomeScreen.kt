@@ -1,4 +1,5 @@
 package dev.aigw.app.ui
+import dev.aigw.app.ui.theme.AppType
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -509,12 +510,12 @@ private fun RoutingFlowRow(dotColor: Color, label: String, detail: String) {
         Box(Modifier.size(6.dp).clip(CircleShape).background(dotColor))
         Text(
             text = label,
-            style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
+            style = MaterialTheme.typography.bodySmall.copy(fontSize = AppType.Label),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
             text = detail,
-            style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp, fontFamily = FontFamily.Monospace),
+            style = MaterialTheme.typography.bodySmall.copy(fontSize = AppType.Label, fontFamily = FontFamily.Monospace),
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -624,7 +625,7 @@ private fun ContextCapacityCard(state: AppUiState) {
                 val limitText = if (contextWindow > 0L) "上限 ${formatTokens(contextWindow)}" else "上限未知"
                 Text(
                     text = "$limitText · $remainingText",
-                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp, fontFamily = FontFamily.Monospace),
+                    style = MaterialTheme.typography.bodySmall.copy(fontSize = AppType.Label, fontFamily = FontFamily.Monospace),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -638,7 +639,7 @@ private fun ContextCapacityCard(state: AppUiState) {
                 )
                 Text(
                     text = "缓存命中",
-                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
+                    style = MaterialTheme.typography.bodySmall.copy(fontSize = AppType.Label),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -651,12 +652,12 @@ private fun ContextCapacityCard(state: AppUiState) {
         ) {
             Text(
                 text = "近 50 次请求的输入 token 按模型",
-                style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = AppType.Label),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
                 text = if (totalPromptTokens > 0L) formatTokens(totalPromptTokens) else "暂无 token 数据",
-                style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp, fontFamily = FontFamily.Monospace),
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = AppType.Label, fontFamily = FontFamily.Monospace),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -706,7 +707,7 @@ private fun ContextCapacityCard(state: AppUiState) {
                         Box(Modifier.size(6.dp).clip(CircleShape).background(palette[index % palette.size]))
                         Text(
                             text = "${item.model.substringAfterLast('/')} (${formatTokens(item.promptTokens)})",
-                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 10.sp),
+                            style = MaterialTheme.typography.bodySmall.copy(fontSize = AppType.Caption),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                         )
@@ -715,7 +716,7 @@ private fun ContextCapacityCard(state: AppUiState) {
                 if (aggregated.size > 4) {
                     Text(
                         text = "+${aggregated.size - 4}",
-                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 10.sp),
+                        style = MaterialTheme.typography.bodySmall.copy(fontSize = AppType.Caption),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -737,7 +738,7 @@ private fun ContextCapacityCard(state: AppUiState) {
                         Box(Modifier.size(6.dp).clip(CircleShape).background(palette[index % palette.size]))
                         Text(
                             text = item.model,
-                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
+                            style = MaterialTheme.typography.bodySmall.copy(fontSize = AppType.Label),
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -745,12 +746,12 @@ private fun ContextCapacityCard(state: AppUiState) {
                         )
                         Text(
                             text = "${item.requests} 次",
-                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp, fontFamily = FontFamily.Monospace),
+                            style = MaterialTheme.typography.bodySmall.copy(fontSize = AppType.Label, fontFamily = FontFamily.Monospace),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Text(
                             text = formatTokens(item.promptTokens),
-                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp, fontFamily = FontFamily.Monospace),
+                            style = MaterialTheme.typography.bodySmall.copy(fontSize = AppType.Label, fontFamily = FontFamily.Monospace),
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface,
                         )

@@ -1,4 +1,5 @@
 package dev.aigw.app.ui
+import dev.aigw.app.ui.theme.AppType
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -680,7 +681,7 @@ private fun TrendChart(daily: List<UsageStats>, todayStart: Long) {
         drawIntoCanvas { canvas ->
             axisPaint.isAntiAlias = true
             axisPaint.color = labelColor.toArgb()
-            axisPaint.textSize = 9.sp.toPx()
+            axisPaint.textSize = AppType.Micro.toPx()
             axisPaint.textAlign = android.graphics.Paint.Align.RIGHT
             canvas.nativeCanvas.drawText(formatAxis(maxValue), gutterLeft - 6.dp.toPx(), originY, axisPaint)
             axisPaint.textAlign = android.graphics.Paint.Align.CENTER
