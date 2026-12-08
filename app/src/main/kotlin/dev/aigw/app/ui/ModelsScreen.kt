@@ -63,6 +63,8 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dev.aigw.app.ui.theme.LocalUiStyle
+import dev.aigw.app.ui.theme.UiStyle
 import dev.aigw.core.provider.RoutedModel
 
 /** 模型页：汇总所有供应商的模型（id 带 `provider/` 前缀），按供应商分组展示与流式更新。 */
@@ -73,6 +75,8 @@ fun ModelsScreen(state: AppUiState, viewModel: AppViewModel) {
     // 按 routePrefix 分组：区域型供应商（如 WorkBuddy 国内与国外）各成一个分组
     val grouped = remember(state.models) { state.models.groupBy { it.routePrefix } }
     val exposure = state.modelExposure
+    // 液态玻璃风格：整页铺柔光底，模型行才有东西可透
+    val glass = LocalUiStyle.current == UiStyle.ChatGPT
     // 折叠状态：记「被折叠」的分组（默认全展开）。
     //
     // 用不可变 Set + rememberSaveable，而不是 SnapshotStateList：
@@ -120,7 +124,14 @@ fun ModelsScreen(state: AppUiState, viewModel: AppViewModel) {
 
     // 本页自带骨架（不走 PageScaffold）：模型量大，LazyColumn 懒加载避免整页一次性组合；
     // PageScaffold 的 verticalScroll 与 LazyColumn 不兼容（无限高度约束会崩）。
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .then(
+                if (glass) Modifier.auroraBackdrop()
+                else Modifier.background(MaterialTheme.colorScheme.background),
+            ),
+    ) {
         PageHeader(
             title = "模型",
             subtitle = subtitleText,
@@ -157,8 +168,11 @@ fun ModelsScreen(state: AppUiState, viewModel: AppViewModel) {
                         .fillMaxWidth()
                         .clip(MaterialTheme.shapes.small)
                         .height(3.dp),
-                    color = MaterialTheme.colorScheme.primary,
-                    trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                    // 玻璃风格下压淡一档：实色绿条横在柔光底上像一条硬分隔线
+                    color = if (glass) MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
+                    else MaterialTheme.colorScheme.primary,
+                    trackColor = if (glass) GlassStroke
+                    else MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
                 )
             }
 
@@ -214,8 +228,15 @@ fun ModelsScreen(state: AppUiState, viewModel: AppViewModel) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(MaterialTheme.shapes.large)
-                                .background(MaterialTheme.colorScheme.surface)
+                                .then(
+                                    if (glass) {
+                                        Modifier.glassPanel(MaterialTheme.shapes.large)
+                                    } else {
+                                        Modifier
+                                            .clip(MaterialTheme.shapes.large)
+                                            .background(MaterialTheme.colorScheme.surface)
+                                    },
+                                )
                                 .clickable {
                                     collapsed = if (routePrefix in collapsed) {
                                         collapsed - routePrefix
@@ -272,13 +293,17 @@ fun ModelsScreen(state: AppUiState, viewModel: AppViewModel) {
                             Box(
                                 modifier = Modifier
                                     .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f))
+                                    .background(
+                                        if (glass) GlassFillSoft
+                                        else MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f),
+                                    )
                                     .padding(horizontal = 8.dp, vertical = 2.dp),
                             ) {
                                 Text(
                                     text = "${models.size} 款",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    color = if (glass) MaterialTheme.colorScheme.onSurfaceVariant
+                                    else MaterialTheme.colorScheme.onSecondaryContainer,
                                 )
                             }
                         }
@@ -340,16 +365,24 @@ fun ModelsScreen(state: AppUiState, viewModel: AppViewModel) {
  */
 @Composable
 private fun ExposureToggle(enabled: Boolean, onClick: () -> Unit) {
+    val glass = LocalUiStyle.current == UiStyle.ChatGPT
     Row(
         modifier = Modifier
             .clip(CircleShape)
             .background(
-                if (enabled) MaterialTheme.colorScheme.primaryContainer
-                else MaterialTheme.colorScheme.surface,
+                when {
+                    enabled -> MaterialTheme.colorScheme.primaryContainer
+                    glass -> GlassFillSoft
+                    else -> MaterialTheme.colorScheme.surface
+                },
             )
             .border(
                 width = 1.dp,
-                color = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                color = when {
+                    enabled -> MaterialTheme.colorScheme.primary
+                    glass -> GlassStroke
+                    else -> MaterialTheme.colorScheme.outline
+                },
                 shape = CircleShape,
             )
             .bouncyClick(onClick = onClick)
@@ -388,8 +421,20 @@ private fun ModelRow(
     onTest: () -> Unit,
     onShowFailure: (String) -> Unit,
 ) {
+    val glass = LocalUiStyle.current == UiStyle.ChatGPT
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            // 玻璃风格：每条模型是一枚磨砂玻璃条，散落在柔光底上；其它风格保持无容器直排
+            .then(
+                if (glass) {
+                    Modifier
+                        .glassPanel(MaterialTheme.shapes.medium)
+                        .padding(horizontal = 12.dp, vertical = 10.dp)
+                } else {
+                    Modifier
+                },
+            ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -522,7 +567,10 @@ private fun ModelRow(
             modifier = Modifier
                 .bouncyClick(enabled = testStatus !is ModelTestStatus.Testing, onClick = onTest)
                 .clip(MaterialTheme.shapes.small)
-                .background(MaterialTheme.colorScheme.primaryContainer)
+                .background(
+                    if (glass) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                    else MaterialTheme.colorScheme.primaryContainer,
+                )
                 .padding(horizontal = 12.dp, vertical = 6.dp),
             contentAlignment = Alignment.Center,
         ) {
@@ -530,7 +578,8 @@ private fun ModelRow(
                 text = "测试",
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                color = if (glass) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.onPrimaryContainer,
             )
         }
     }
