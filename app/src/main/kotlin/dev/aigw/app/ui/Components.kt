@@ -90,11 +90,52 @@ fun PageHeader(
     leading: (@Composable () -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
     onTitleClick: (() -> Unit)? = null,
+    compact: Boolean = false,
 ) {
     val gold = LocalAppColors.current.goldStart
     val miuix = LocalUiStyle.current == UiStyle.Miuix
     // ChatGPT 风格：没有金色下划线，标题用 SemiBold 且不加字距（与 ChatGPT 的页头一致）
     val chatgpt = LocalUiStyle.current == UiStyle.ChatGPT
+    // 紧凑页头：标题降成导航栏字号，和副标题排在同一行。
+    // 大标题在列表页占掉近 1/6 屏，第一屏能看见的内容太少；导航栏式的单行页头
+    // 把纵向空间让给内容，也更接近 iOS 那套「小标题 + 右侧动作」的做法。
+    if (chatgpt && compact) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .statusBarsPadding()
+                .padding(start = 20.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            leading?.invoke()
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 0.sp,
+                color = MaterialTheme.colorScheme.onBackground,
+                maxLines = 1,
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.labelMedium,
+                letterSpacing = 0.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+            Box(Modifier.weight(1f))
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                actions()
+            }
+        }
+        return
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -189,6 +230,7 @@ fun PageScaffold(
     leading: (@Composable () -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
     onTitleClick: (() -> Unit)? = null,
+    compactHeader: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     // 悬浮底栏浮在内容之上，内容需要自己让出底部空间，否则最后一项会被玻璃盖住。
@@ -202,7 +244,7 @@ fun PageScaffold(
             .fillMaxSize()
             .then(if (glass) Modifier.auroraBackdrop() else Modifier.background(MaterialTheme.colorScheme.background)),
     ) {
-        PageHeader(title, subtitle, leading, actions, onTitleClick)
+        PageHeader(title, subtitle, leading, actions, onTitleClick, compact = compactHeader)
         Column(
             modifier = Modifier
                 .fillMaxSize()
