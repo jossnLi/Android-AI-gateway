@@ -1,11 +1,14 @@
 name: Build APK
 
-# 个人 fork 的构建工作流：push 到 main 或手动触发，云端打 release 包并以 artifact 形式留下。
+# 个人仓库的构建工作流：push 到 main 或手动触发，云端打**已签名**的 release 包并留下 artifact。
 #
-# 与上游 build-release.yml 的区别：不读 keystore secrets（新仓库没有这些 secret），
-# 因此产出的 app-release-unsigned.apk 未签名，仅供本机 `adb install` 前自行签名或真机旁路验证。
-# 需要签名包时，在仓库 Settings → Secrets 里补齐 KEYSTORE_BASE64 / KEYSTORE_PASSWORD /
-# KEY_ALIAS / KEY_PASSWORD 后改用 build-release.yml。
+# 签名材料来自仓库 Secrets（与 build-release.yml 同一套字段）：
+#   KEYSTORE_BASE64    release.keystore 的 base64（单行，无换行）
+#   KEYSTORE_PASSWORD  证书库密码（PKCS12 下与 keyPassword 相同）
+#   KEY_ALIAS          密钥别名（本项目为 aigw）
+#   KEY_PASSWORD       密钥密码
+# 缺任一 secret 时不要跑本工作流：没有 keystore.properties，AGP 会产出未签名包，
+# 下面 apksigner 那步会直接失败——这是故意的，宁可红也不静默发未签名包。
 
 on:
   push:
@@ -20,6 +23,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      APK_DIR: app/build/outputs/apk/release
     steps:
       - uses: actions/checkout@v6
 
@@ -34,18 +39,55 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
+      - name: 还原 release keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "缺少 secret KEYSTORE_BASE64" >&2
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$GITHUB_WORKSPACE/release.keystore"
+
+      - name: 生成 keystore.properties
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          cat > keystore.properties <<EOF
+          storeFile=$GITHUB_WORKSPACE/release.keystore
+          storePassword=$KEYSTORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASSWORD
+          EOF
+
       - name: 编译 release APK
         run: ./gradlew :app:assembleRelease --console=plain --no-daemon
 
-      - name: 收集产物
+      - name: 校验签名
+        run: |
+          APK="$APK_DIR/app-release.apk"
+          test -f "$APK" || { echo "没有产出 $APK（签名配置可能没生效）" >&2; exit 1; }
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$APK" | tee apksigner.txt
+          if grep -q "CN=Android Debug" apksigner.txt; then
+            echo "产物用的是 debug 证书，签名配置没生效" >&2
+            exit 1
+          fi
+
+      - name: 重命名产物
         run: |
           mkdir -p out
-          find app/build/outputs/apk/release -name '*.apk' -exec cp {} out/ \;
+          cp "$APK_DIR/app-release.apk" out/ai-gateway-release.apk
+          sha256sum out/ai-gateway-release.apk | tee out/ai-gateway-release.apk.sha256
           ls -l out
 
       - uses: actions/upload-artifact@v5
         with:
           name: ai-gateway-apk
-          path: out/*.apk
+          path: |
+            out/ai-gateway-release.apk
+            out/ai-gateway-release.apk.sha256
+            apksigner.txt
           if-no-files-found: error
           retention-days: 14
