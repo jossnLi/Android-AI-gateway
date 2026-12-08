@@ -1,5 +1,6 @@
 package dev.aigw.app.ui.providers.antigravity
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,8 +15,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import dev.aigw.app.R
 import dev.aigw.app.ui.QuotaPackBar
 import dev.aigw.app.ui.SectionCard
 import dev.aigw.app.ui.SectionLabel
@@ -31,10 +34,9 @@ object AntigravityUi : ProviderUi {
 
     @Composable
     override fun Icon(modifier: Modifier) {
-        Icon(
-            Icons.Filled.Cloud,
+        Image(
+            painter = painterResource(R.drawable.provider_antigravity),
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
             modifier = modifier,
         )
     }

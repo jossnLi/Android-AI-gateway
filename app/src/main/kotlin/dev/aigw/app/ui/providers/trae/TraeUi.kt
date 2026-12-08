@@ -2,6 +2,7 @@ package dev.aigw.app.ui.providers.trae
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,10 +27,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.google.gson.JsonObject
+import dev.aigw.app.R
 import dev.aigw.app.ui.AccountCardShell
 import dev.aigw.app.ui.ChoiceChip
 import dev.aigw.app.ui.OutlineActionButton
@@ -55,10 +58,9 @@ object TraeUi : ProviderUi {
 
     @Composable
     override fun Icon(modifier: Modifier) {
-        MaterialIcon(
-            imageVector = Icons.Filled.SmartToy,
+        Image(
+            painter = painterResource(R.drawable.provider_trae),
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
             modifier = modifier,
         )
     }

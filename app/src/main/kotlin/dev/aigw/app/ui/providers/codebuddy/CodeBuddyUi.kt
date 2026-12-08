@@ -2,6 +2,7 @@ package dev.aigw.app.ui.providers.codebuddy
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,11 +28,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.padding
 import com.google.gson.JsonObject
+import dev.aigw.app.R
 import dev.aigw.app.ui.AccountCardShell
 import dev.aigw.app.ui.ChoiceChip
 import dev.aigw.app.ui.OutlineActionButton
@@ -59,10 +62,9 @@ object CodeBuddyUi : ProviderUi {
 
     @Composable
     override fun Icon(modifier: Modifier) {
-        Icon(
-            Icons.Filled.Language,
+        Image(
+            painter = painterResource(R.drawable.provider_codebuddy),
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
             modifier = modifier,
         )
     }

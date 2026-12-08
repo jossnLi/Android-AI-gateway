@@ -64,7 +64,7 @@ fun ProviderListScreen(
             return@PageScaffold
         }
         // 图标底色渐变整页只建一次，不随每张卡片重建。
-        // 玻璃风格下图标框是暖砂玻璃（不再是薄荷绿渐变），品牌图标本身保留原色。
+        // 玻璃风格下图标框接近纯白（官方 logo 自带品牌色，底色再带暖砂会发浑）。
         val glass = LocalUiStyle.current == UiStyle.ChatGPT
         // 主题色必须在 composable 作用域里取出来，不能塞进 remember 的 lambda（那不是 @Composable）
         val themePair = listOf(
@@ -73,7 +73,7 @@ fun ProviderListScreen(
         )
         val iconBrush = remember(glass, themePair) {
             if (glass) {
-                Brush.linearGradient(listOf(Color(0xFFF8F0E2), Color(0xFFE9DFCA)))
+                Brush.linearGradient(listOf(Color(0xFFFFFFFF), Color(0xFFFCFAF7)))
             } else {
                 Brush.linearGradient(themePair)
             }

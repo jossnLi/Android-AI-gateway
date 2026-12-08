@@ -1,5 +1,6 @@
 package dev.aigw.app.ui.providers.chatgpt
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,7 +13,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import dev.aigw.app.R
 import dev.aigw.app.ui.QuotaPackBar
 import dev.aigw.app.ui.SectionCard
 import dev.aigw.app.ui.SectionLabel
@@ -28,10 +31,9 @@ object ChatGPTUi : ProviderUi {
 
     @Composable
     override fun Icon(modifier: Modifier) {
-        Icon(
-            Icons.Filled.AutoAwesome,
+        Image(
+            painter = painterResource(R.drawable.provider_openai),
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
             modifier = modifier,
         )
     }
