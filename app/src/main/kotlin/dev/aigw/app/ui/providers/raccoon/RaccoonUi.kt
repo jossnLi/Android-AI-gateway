@@ -41,6 +41,8 @@ object RaccoonUi : ProviderUi {
 
     override fun description(): String = "小浣熊（商汤）网页登录，用插件账号额度"
 
+    override val iconOpticalScale: Float get() = 0.94f
+
     @Composable
     override fun Icon(modifier: Modifier) {
         Icon(

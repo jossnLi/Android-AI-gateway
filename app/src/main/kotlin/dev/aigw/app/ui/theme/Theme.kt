@@ -6,6 +6,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -16,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 // 黑金极简设计规范 Token（默认值；实际生效值见 Appearance.kt 的 LocalAppColors）
 val GoldAccent = Color(0xFFD4A843)
@@ -240,10 +242,45 @@ private fun MiuixThemeContent(dark: Boolean, content: @Composable () -> Unit) {
 @Composable
 private fun ChatGptThemeContent(dark: Boolean, content: @Composable () -> Unit) {
     val scheme = remember(dark) { if (dark) chatgptDarkScheme() else chatgptLightScheme() }
+    val typography = remember { chatgptTypography() }
     CompositionLocalProvider(
         LocalAppColors provides chatgptAppColors,
         LocalUiStyle provides UiStyle.ChatGPT,
     ) {
-        MaterialTheme(colorScheme = scheme, shapes = ChatGptShapes, content = content)
+        MaterialTheme(
+            colorScheme = scheme,
+            shapes = ChatGptShapes,
+            typography = typography,
+            content = content,
+        )
     }
+}
+
+/**
+ * 玻璃风格的排版尺度：整体比 Material3 默认大一档。
+ *
+ * 默认的 bodySmall=12sp / labelSmall=11sp 在 6.7 寸屏上读「网页登录导入，走 SOLO 免费通道（国内 / 国际）」
+ * 这类说明明显吃力——正文 12sp 是 iOS 的 footnote 尺寸，不适合当列表副标题。这一档把：
+ * 正文抬到 15、辅助说明 13、列表标题 15.5、页头标题 17，行高同步放大（行高 ≈ 字号 1.45 倍），
+ * 字号变大但行数不变，页面反而更松、更好扫读。
+ */
+private fun chatgptTypography(): Typography {
+    val base = Typography()
+    return Typography(
+        displayLarge = base.displayLarge,
+        displayMedium = base.displayMedium,
+        displaySmall = base.displaySmall,
+        headlineLarge = base.headlineLarge,
+        headlineMedium = base.headlineMedium,
+        headlineSmall = base.headlineSmall,
+        titleLarge = base.titleLarge.copy(fontSize = 20.sp, lineHeight = 28.sp),
+        titleMedium = base.titleMedium.copy(fontSize = 17.sp, lineHeight = 24.sp),
+        titleSmall = base.titleSmall.copy(fontSize = 15.5.sp, lineHeight = 22.sp),
+        bodyLarge = base.bodyLarge.copy(fontSize = 17.sp, lineHeight = 25.sp),
+        bodyMedium = base.bodyMedium.copy(fontSize = 15.sp, lineHeight = 22.sp),
+        bodySmall = base.bodySmall.copy(fontSize = 14.sp, lineHeight = 20.sp),
+        labelLarge = base.labelLarge.copy(fontSize = 15.sp, lineHeight = 20.sp),
+        labelMedium = base.labelMedium.copy(fontSize = 13.5.sp, lineHeight = 18.sp),
+        labelSmall = base.labelSmall.copy(fontSize = 12.5.sp, lineHeight = 17.sp),
+    )
 }

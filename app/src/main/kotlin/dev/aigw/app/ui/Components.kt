@@ -104,40 +104,48 @@ fun PageHeader(
             modifier = Modifier
                 .fillMaxWidth()
                 .statusBarsPadding()
-                .padding(start = 18.dp, end = 14.dp, top = 6.dp, bottom = 6.dp)
-                // 页头自身也留出 44dp 的触控带：标题/返回/动作都挤在一条 34dp 的横带里
-                .heightIn(min = 44.dp),
+                .padding(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 8.dp)
+                // 页头自身也留出 48dp 的触控带：标题/返回/动作都挤在一条 34dp 的横带里
+                .heightIn(min = 48.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             leading?.invoke()
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                letterSpacing = 0.sp,
-                color = MaterialTheme.colorScheme.onBackground,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = if (onTitleClick != null) {
-                    Modifier
-                        .clip(CircleShape)
-                        .clickable(onClick = onTitleClick)
-                        .padding(vertical = 2.dp)
-                } else {
-                    Modifier
-                },
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.labelMedium,
-                letterSpacing = 0.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false),
-            )
-            Box(Modifier.weight(1f))
+            // 标题块整体吃满剩余宽度：这样右侧动作永远贴边。
+            // 之前让副标题和一段 Spacer 各占 1 份 weight，剩余宽度被劈成两半，
+            // 动作按钮就停在页面中间偏右的位置——实机上看着像「右上角的图标跑偏了」。
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 0.sp,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = if (onTitleClick != null) {
+                        Modifier
+                            .clip(CircleShape)
+                            .clickable(onClick = onTitleClick)
+                            .padding(vertical = 2.dp)
+                    } else {
+                        Modifier
+                    },
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.labelMedium,
+                    letterSpacing = 0.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+            }
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -250,10 +258,18 @@ fun PageScaffold(
     // 液态玻璃风格：整页改用柔光渐变底，卡片才有东西可以「透」上来；
     // 其它风格仍是纯色背景。
     val glass = LocalUiStyle.current == UiStyle.ChatGPT
+    // 根容器已铺柔光底时不再重复铺（两层画布尺寸不同会在底栏上方露出分界）
+    val rootAurora = LocalRootAurora.current
     Column(
         Modifier
             .fillMaxSize()
-            .then(if (glass) Modifier.auroraBackdrop() else Modifier.background(MaterialTheme.colorScheme.background)),
+            .then(
+                when {
+                    glass && rootAurora -> Modifier
+                    glass -> Modifier.auroraBackdrop()
+                    else -> Modifier.background(MaterialTheme.colorScheme.background)
+                },
+            ),
     ) {
         PageHeader(title, subtitle, leading, actions, onTitleClick, compact = compactHeader)
         Column(
@@ -264,7 +280,7 @@ fun PageScaffold(
                 .scrollFade()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp)
-                .padding(top = 14.dp, bottom = 14.dp + bottomInset),
+                .padding(top = 16.dp, bottom = 16.dp + bottomInset),
             verticalArrangement = Arrangement.spacedBy(14.dp),
             content = content,
         )

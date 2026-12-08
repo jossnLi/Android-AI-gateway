@@ -60,6 +60,8 @@ object CodeBuddyUi : ProviderUi {
 
     override fun description() = "在浏览器中登录，走每日积分"
 
+    override val iconOpticalScale: Float get() = 0.84f
+
     @Composable
     override fun Icon(modifier: Modifier) {
         Image(

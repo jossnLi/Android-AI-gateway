@@ -29,6 +29,8 @@ object ChatGPTUi : ProviderUi {
 
     override fun description() = "ChatGPT 订阅额度（Codex 后端）"
 
+    override val iconOpticalScale: Float get() = 0.96f
+
     @Composable
     override fun Icon(modifier: Modifier) {
         Image(

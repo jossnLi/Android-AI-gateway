@@ -51,6 +51,8 @@ object LoomyUi : ProviderUi {
 
     override fun description(): String = "手机号短信登录，走免费积分通道"
 
+    override val iconOpticalScale: Float get() = 0.94f
+
     @Composable
     override fun Icon(modifier: Modifier) {
         MaterialIcon(

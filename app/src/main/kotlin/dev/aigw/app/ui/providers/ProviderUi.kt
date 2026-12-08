@@ -117,6 +117,16 @@ interface ProviderUi {
     /** 账号列表由 LoginEntry 自管时，页面骨架不再渲染通用「账号」卡。 */
     val managesOwnAccounts: Boolean get() = false
 
+    /**
+     * 图标在方形槽位里的视觉缩放（1.0 = 铺满槽位）。
+     *
+     * 各家素材留白差得很远：Material 线性图标自带边距，而 Trae / WorkBuddy 这类
+     * 应用图标是满幅色块。同一尺寸摆进同大的槽位时，满幅色块会显得大三成、
+     * 线条图标显得小，列表左侧一列就会「忽大忽小、像没对齐」。
+     * 这里按素材本身给一个光学系数，把观感拉平。
+     */
+    val iconOpticalScale: Float get() = 1f
+
     /** 列表卡片上的说明文案。 */
     fun description(): String
 

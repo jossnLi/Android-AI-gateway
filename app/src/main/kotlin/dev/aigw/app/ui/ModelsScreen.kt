@@ -75,8 +75,9 @@ fun ModelsScreen(state: AppUiState, viewModel: AppViewModel) {
     // 按 routePrefix 分组：区域型供应商（如 WorkBuddy 国内与国外）各成一个分组
     val grouped = remember(state.models) { state.models.groupBy { it.routePrefix } }
     val exposure = state.modelExposure
-    // 液态玻璃风格：整页铺柔光底，模型行才有东西可透
+    // 液态玻璃风格：整页铺柔光底，模型行才有东西可透（根容器铺过就不再铺）
     val glass = LocalUiStyle.current == UiStyle.ChatGPT
+    val rootAurora = LocalRootAurora.current
     // 折叠状态：记「被折叠」的分组（默认全展开）。
     //
     // 用不可变 Set + rememberSaveable，而不是 SnapshotStateList：
@@ -128,8 +129,11 @@ fun ModelsScreen(state: AppUiState, viewModel: AppViewModel) {
         Modifier
             .fillMaxSize()
             .then(
-                if (glass) Modifier.auroraBackdrop()
-                else Modifier.background(MaterialTheme.colorScheme.background),
+                when {
+                    glass && rootAurora -> Modifier
+                    glass -> Modifier.auroraBackdrop()
+                    else -> Modifier.background(MaterialTheme.colorScheme.background)
+                },
             ),
     ) {
         PageHeader(

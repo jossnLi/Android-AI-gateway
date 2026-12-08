@@ -56,6 +56,8 @@ object TraeUi : ProviderUi {
 
     override fun description(): String = "网页登录导入，走 SOLO 免费通道（国内/国际）"
 
+    override val iconOpticalScale: Float get() = 0.84f
+
     @Composable
     override fun Icon(modifier: Modifier) {
         Image(

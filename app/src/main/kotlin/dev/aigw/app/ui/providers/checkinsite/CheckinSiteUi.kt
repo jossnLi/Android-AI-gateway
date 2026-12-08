@@ -49,6 +49,8 @@ class CheckinSiteUi(override val id: String) : ProviderUi {
     override fun description(): String =
         "网页账号登录，每天自动签到（${profile?.name ?: id}）"
 
+    override val iconOpticalScale: Float get() = 0.92f
+
     @Composable
     override fun Icon(modifier: Modifier) {
         Icon(

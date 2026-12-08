@@ -32,6 +32,8 @@ object AntigravityUi : ProviderUi {
 
     override fun description() = "Google 账号 OAuth 登录"
 
+    override val iconOpticalScale: Float get() = 0.88f
+
     @Composable
     override fun Icon(modifier: Modifier) {
         Image(

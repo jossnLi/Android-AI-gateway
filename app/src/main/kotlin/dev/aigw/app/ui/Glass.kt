@@ -2,6 +2,7 @@ package dev.aigw.app.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -30,6 +31,14 @@ val GlassFillSoft: Color = Color.White.copy(alpha = 0.55f)
 
 /** 玻璃边缘那道亮线：真机上玻璃感有七成来自它。 */
 val GlassStroke: Color = Color.White.copy(alpha = 0.95f)
+
+/**
+ * 根容器已经铺好柔光底（见 MainActivity）。
+ *
+ * 页面不能再自己铺一层：两层渐变的画布尺寸不同，蜜桃/雾紫光斑的位置会错开，
+ * 在内容区下边缘（底栏上方）露出一道清晰的分界——实机截图里就是「底栏那一块和页面不是一个底色」。
+ */
+val LocalRootAurora = staticCompositionLocalOf { false }
 
 private val GlassShadowAmbient = Color(0x1F2A1C10)
 private val GlassShadowSpot = Color(0x2E2A1C10)

@@ -132,7 +132,7 @@ fun ProviderListScreen(
                     if (index != state.providers.lastIndex) {
                         // 分隔线从文字左侧起笔，不和图标框对齐——这是分组列表的常规做法
                         HorizontalDivider(
-                            modifier = Modifier.padding(start = 79.dp, end = 18.dp),
+                            modifier = Modifier.padding(start = 82.dp, end = 18.dp),
                             thickness = 1.dp,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
                         )
@@ -242,19 +242,22 @@ private fun ProviderGlassRow(
         modifier = Modifier
             .fillMaxWidth()
             .bouncyClick(onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 13.dp),
+            .padding(horizontal = 18.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(15.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Box(
             modifier = Modifier
-                .size(46.dp)
-                .clip(RoundedCornerShape(14.dp))
+                .size(48.dp)
+                .clip(RoundedCornerShape(15.dp))
                 .background(iconBrush)
-                .border(1.dp, GlassStroke, RoundedCornerShape(14.dp)),
+                .border(1.dp, GlassStroke, RoundedCornerShape(15.dp)),
             contentAlignment = Alignment.Center,
         ) {
-            ui?.Icon(Modifier.size(26.dp))
+            // 28dp 槽位 × 各家光学系数：满幅色块的 logo 缩一档，线条图标几乎不动，
+            // 摆在一起才能做到「左边缘齐、视觉重量一致」
+            val slot = 28f * (ui?.iconOpticalScale ?: 1f)
+            ui?.Icon(Modifier.size(slot.dp))
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Row(
@@ -280,7 +283,9 @@ private fun ProviderGlassRow(
                 text = ui?.description() ?: provider.id,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                // 字号抬到 14sp 后一行放不下「网页登录导入，走 SOLO 免费通道（国内 / 国际）」，
+                // 给两行而不是截断：供应商的说明正是点进去之前唯一能看的信息
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Row(

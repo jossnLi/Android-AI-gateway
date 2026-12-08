@@ -130,8 +130,11 @@ fun LogsScreen(state: AppUiState, viewModel: AppViewModel) {
             .fillMaxSize()
             // 玻璃风格下自绘柔光底，否则整页会被实色铺平、玻璃卡片无处可透
             .then(
-                if (LocalUiStyle.current == UiStyle.ChatGPT) Modifier.auroraBackdrop()
-                else Modifier.background(MaterialTheme.colorScheme.background),
+                when {
+                    glass && LocalRootAurora.current -> Modifier
+                    glass -> Modifier.auroraBackdrop()
+                    else -> Modifier.background(MaterialTheme.colorScheme.background)
+                },
             ),
     ) {
         PageHeader(

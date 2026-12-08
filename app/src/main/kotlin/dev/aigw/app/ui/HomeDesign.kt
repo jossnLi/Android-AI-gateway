@@ -103,7 +103,12 @@ internal fun HomeDesignScreen(
     val bottomInset = LocalBottomContentPadding.current
     val visible = state.homeOrder.filterNot { it in state.homeHidden }
 
-    Column(Modifier.fillMaxSize().auroraBackdrop()) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            // 根容器已铺柔光底时不再铺第二层，否则底栏上方会出现一道分界
+            .then(if (LocalRootAurora.current) Modifier else Modifier.auroraBackdrop()),
+    ) {
         HomeDesignTopBar(onEdit = onEdit, openLogs = openLogs, openUsage = openUsage)
         Column(
             modifier = Modifier

@@ -93,6 +93,8 @@ import dev.aigw.app.service.GatewayTileService
 import dev.aigw.app.ui.pushPopSpec
 import dev.aigw.app.ui.tabContentSpec
 import dev.aigw.app.ui.LocalBottomContentPadding
+import dev.aigw.app.ui.LocalRootAurora
+import dev.aigw.app.ui.auroraBackdrop
 import dev.aigw.app.ui.AppUiState
 import dev.aigw.app.ui.ApiSettingsScreen
 import dev.aigw.app.ui.CrashLogScreen
@@ -243,9 +245,22 @@ private fun AppRoot(viewModel: AppViewModel, state: AppUiState) {
     val miuix = state.uiStyle == UiStyle.Miuix
     val chatgpt = state.uiStyle == UiStyle.ChatGPT
     val floatingNav = state.floatingNavBar && !miuix && !chatgpt
-    CompositionLocalProvider(LocalBottomContentPadding provides if (floatingNav) 78.dp else 0.dp) {
+    // 玻璃风格的柔光底由根容器统一铺：Scaffold 自己保持透明，否则底栏那一块
+    // 会被 containerColor 涂成实色，和页面的渐变接不上（实机上就是「底栏和页面不是一个底色」）。
+    Box(
+        Modifier
+            .fillMaxSize()
+            .then(
+                if (chatgpt) Modifier.auroraBackdrop()
+                else Modifier.background(MaterialTheme.colorScheme.background),
+            ),
+    ) {
+    CompositionLocalProvider(
+        LocalBottomContentPadding provides if (floatingNav) 78.dp else 0.dp,
+        LocalRootAurora provides chatgpt,
+    ) {
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = if (chatgpt) Color.Transparent else MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         // 悬浮底栏时让内容铺到屏幕底部，由导航栏自己层叠在上面；
         // 同时给内容区留出底栏高度，避免最后一屏内容被玻璃盖住。
@@ -377,6 +392,7 @@ private fun AppRoot(viewModel: AppViewModel, state: AppUiState) {
                 }
             }
         }
+    }
     }
     }
 
@@ -546,7 +562,7 @@ private fun DockedNavBar(tab: Tab, subPage: SubPage?, onSelect: (Tab) -> Unit) {
                 Modifier
             },
             containerColor = if (chatgpt) {
-                Color.White.copy(alpha = 0.66f)
+                Color.White.copy(alpha = 0.72f)
             } else {
                 MaterialTheme.colorScheme.surface
             },
