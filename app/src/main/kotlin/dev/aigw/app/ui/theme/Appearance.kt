@@ -57,10 +57,10 @@ val MiuixBlue = Color(0xFF3482FF)
 val miuixAppColors = AppColors(MiuixBlue, MiuixBlue)
 
 /** ChatGPT 品牌绿：松绿，浅底上比亮绿更稳，也只用作强调。 */
-val ChatGPTGreen = Color(0xFF1E7A5C)
+val ChatGPTGreen = Color(0xFF2E5C4A)
 
 /** ChatGPT 风格的深绿，对应原「金色文字」的位置。 */
-val ChatGPTGreenDark = Color(0xFF155C45)
+val ChatGPTGreenDark = Color(0xFF1F4437)
 
 /** ChatGPT 风格的强调色；自定义金与底色覆盖在这套风格下同样不生效。 */
 val chatgptAppColors = AppColors(ChatGPTGreen, ChatGPTGreenDark)

@@ -71,7 +71,7 @@ import kotlinx.coroutines.delay
  */
 
 /** 调度分布的三支颜色：同一族（绿 / 青 / 沙），不用高饱和撞色。 */
-private val DistColors = listOf(Color(0xFF1E7A5C), Color(0xFF4C7A93), Color(0xFFB08A5E))
+private val DistColors = listOf(Color(0xFF2E5C4A), Color(0xFF7C7A6C), Color(0xFFB08A5E))
 
 /** 第三级文字（设计稿 #96928A）：比 onSurfaceVariant 再淡一档，用来放注释。 */
 @Composable
@@ -165,19 +165,20 @@ private fun HomeDesignTopBar(
             .padding(start = 16.dp, end = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // 方标用 primaryContainer + 主色字，和快捷操作那四个圆形的图标底色是同一套语言
+        // 方标用墨底白字：和「启动服务」那个主按钮是同一个墨色块，页面上只留这一种深色块，
+        // 不再往暖米底上加一层薄荷绿
         Box(
             modifier = Modifier
                 .size(28.dp)
                 .clip(RoundedCornerShape(9.dp))
-                .background(MaterialTheme.colorScheme.primaryContainer),
+                .background(MaterialTheme.colorScheme.onSurface),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 text = "ai",
                 style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp, letterSpacing = (-0.3).sp),
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.surface,
             )
         }
         Spacer(Modifier.width(9.dp))
@@ -440,7 +441,7 @@ private fun QuickActions(
             QuickTile("批量签到", R.drawable.ic_gw_check, onCheckin, Modifier.weight(1f), onLongPress = onEdit)
             QuickTile("任务中心", R.drawable.ic_gw_list, onTaskCenter, Modifier.weight(1f), onLongPress = onEdit)
             QuickTile("刷新额度", R.drawable.ic_gw_refresh, onRefreshCredits, Modifier.weight(1f), onLongPress = onEdit)
-            QuickTile("运行日志", R.drawable.ic_gw_doc, openLogs, Modifier.weight(1f), muted = true, onLongPress = onEdit)
+            QuickTile("运行日志", R.drawable.ic_gw_doc, openLogs, Modifier.weight(1f), onLongPress = onEdit)
         }
     }
 }
@@ -452,10 +453,8 @@ private fun QuickTile(
     iconRes: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    muted: Boolean = false,
     onLongPress: () -> Unit = {},
 ) {
-    val accent = if (muted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary
     Column(
         modifier = modifier
             .height(71.dp)
@@ -466,20 +465,19 @@ private fun QuickTile(
             .padding(horizontal = 9.dp),
         verticalArrangement = Arrangement.Center,
     ) {
+        // 圆底一律用暖砂（secondaryContainer），图标一律墨色：绿色不再铺面，
+        // 只留给状态点、就绪环和增长数字，四个块之间不再有明暗差
         Box(
             modifier = Modifier
                 .size(25.dp)
                 .clip(CircleShape)
-                .background(
-                    if (muted) MaterialTheme.colorScheme.secondaryContainer
-                    else MaterialTheme.colorScheme.primaryContainer,
-                ),
+                .background(MaterialTheme.colorScheme.secondaryContainer),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 painter = painterResource(id = iconRes),
                 contentDescription = null,
-                tint = accent,
+                tint = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.size(15.dp),
             )
         }
@@ -488,7 +486,7 @@ private fun QuickTile(
             text = label,
             style = MaterialTheme.typography.labelMedium.copy(fontSize = 9.sp),
             fontWeight = FontWeight.Bold,
-            color = if (muted) muted() else MaterialTheme.colorScheme.onSurface,
+            color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
         )
     }
@@ -592,7 +590,7 @@ private fun TodayOverview(state: AppUiState, openUsage: () -> Unit) {
                 MetricTile(Modifier.weight(1f)) {
                     TileLabel("已知额度")
                     Spacer(Modifier.weight(1f))
-                    TileValue(formatCount(state.pool.totalCredits), accent = true)
+                    TileValue(formatCount(state.pool.totalCredits))
                     TileNote(
                         buildString {
                             append("已同步 ${state.pool.creditsKnown} 个账号")
@@ -888,7 +886,7 @@ private fun ConsumptionTrend(state: AppUiState) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 LegendDot(MaterialTheme.colorScheme.primary, "输入 ${formatTokens(slice.sumOf { it.promptTokens })}")
                 Spacer(Modifier.width(14.dp))
-                LegendDot(Color(0xFFC7C2B6), "输出 ${formatTokens(slice.sumOf { it.completionTokens })}")
+                LegendDot(Color(0xFFCFC7B6), "输出 ${formatTokens(slice.sumOf { it.completionTokens })}")
                 Spacer(Modifier.weight(1f))
                 Text(
                     text = "预估 ${String.format(Locale.US, "$%.2f", slice.sumOf { it.costMicros } / 1_000_000.0)}",
@@ -962,7 +960,7 @@ private fun LegendDot(color: Color, text: String) {
 @Composable
 private fun TrendChart(slice: List<UsageStats>) {
     val accent = MaterialTheme.colorScheme.primary
-    val secondary = Color(0xFFC7C2B6)
+    val secondary = Color(0xFFCFC7B6)
     val gridColor = MaterialTheme.colorScheme.outlineVariant
     val n = slice.size
 
