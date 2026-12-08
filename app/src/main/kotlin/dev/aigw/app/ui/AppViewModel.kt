@@ -21,9 +21,6 @@ import dev.aigw.app.gatewayEngine
 import dev.aigw.app.updateApkDir
 import dev.aigw.app.ui.theme.ThemeMode
 import dev.aigw.app.ui.theme.UiStyle
-import dev.aigw.app.ui.theme.defaultAppColors
-import dev.aigw.app.ui.theme.formatHex
-import dev.aigw.app.ui.theme.parseHexColor
 import dev.aigw.app.service.GatewayService
 import dev.aigw.app.service.GatewayTileService
 import dev.aigw.app.service.LoginWaitService
@@ -78,24 +75,11 @@ import java.io.File
 /** 验证码重发间隔（秒）：上游有频率限制，连点只会被拒。 */
 private const val SMS_RESEND_INTERVAL_MS = 60_000L
 
-/** 金色渐变落盘去抖：取色拖动每帧都调 setGoldColors，攒一小段再写加密存储。 */
-private const val GOLD_PERSIST_DEBOUNCE_MS = 300L
-
 /** 项目仓库地址（GitHub）。 */
 private const val PROJECT_URL = "https://github.com/alarmedvine/Android-AI-gateway"
 
-/** 外观偏好：动态取色、明暗模式、页面底色与金色渐变两端。 */
+/** 外观偏好：明暗模式与界面风格。 */
 class AppearanceStore(private val store: KeyValueStore) {
-    fun dynamicColor(): Boolean = store.read(KEY_DYNAMIC) == "1"
-
-    /**
-     * 落盘（同步写加密存储，必须在 IO 线程调用）：界面先更新内存状态，
-     * 这里只负责持久化。拖动取色每帧都会调，落盘时机由调用方去抖。
-     */
-    fun setDynamicColor(enabled: Boolean) {
-        store.write(KEY_DYNAMIC, if (enabled) "1" else "0")
-    }
-
     fun themeMode(): ThemeMode = when (store.read(KEY_MODE)) {
         "light" -> ThemeMode.Light
         "dark" -> ThemeMode.Dark
@@ -113,50 +97,14 @@ class AppearanceStore(private val store: KeyValueStore) {
         )
     }
 
-    /** 页面底色覆盖；null 或空串表示无覆盖（用默认底色）。 */
-    fun backgroundHex(): String? = store.read(KEY_BG)?.takeIf { it.isNotBlank() }
-
-    fun setBackgroundHex(hex: String?) {
-        if (hex.isNullOrBlank()) store.delete(KEY_BG) else store.write(KEY_BG, hex)
-    }
-
-    fun goldStartHex(): String = store.read(KEY_GOLD_START) ?: DEFAULT_GOLD_START
-
-    fun setGoldStartHex(hex: String) {
-        store.write(KEY_GOLD_START, hex)
-    }
-
-    fun goldEndHex(): String = store.read(KEY_GOLD_END) ?: DEFAULT_GOLD_END
-
-    fun setGoldEndHex(hex: String) {
-        store.write(KEY_GOLD_END, hex)
-    }
-
-    /** 清空全部自定义外观，恢复默认（含界面风格）。 */
+    /** 清空外观偏好，恢复默认（含界面风格）。 */
     fun reset() {
         store.delete(KEY_MODE)
-        store.delete(KEY_BG)
-        store.delete(KEY_GOLD_START)
-        store.delete(KEY_GOLD_END)
-        store.delete(KEY_FLOATING_NAV)
         store.delete(KEY_UI_STYLE)
-    }
-
-    /**
-     * 底部导航悬浮样式开关：默认**关闭**。
-     *
-     * 跟动态取色一样属于主题的一部分，所以放在同页；但默认关：贴边底栏是默认布局，
-     * 悬浮是可选项，不应该因为升级就改变用户已习惯的位置。
-     */
-    fun floatingNavBar(): Boolean = store.read(KEY_FLOATING_NAV) == "1"
-
-    fun setFloatingNavBar(enabled: Boolean) {
-        store.write(KEY_FLOATING_NAV, if (enabled) "1" else "0")
     }
 
     /** 界面风格；未写过或值非法时回落默认的 ChatGPT 风格。 */
     fun uiStyle(): UiStyle = when (store.read(KEY_UI_STYLE)) {
-        "default" -> UiStyle.Default
         "miuix" -> UiStyle.Miuix
         else -> UiStyle.ChatGPT
     }
@@ -165,7 +113,6 @@ class AppearanceStore(private val store: KeyValueStore) {
         store.write(
             KEY_UI_STYLE,
             when (style) {
-                UiStyle.Default -> "default"
                 UiStyle.Miuix -> "miuix"
                 UiStyle.ChatGPT -> "chatgpt"
             },
@@ -173,15 +120,7 @@ class AppearanceStore(private val store: KeyValueStore) {
     }
 
     companion object {
-        const val DEFAULT_GOLD_START = "#D4A843"
-        const val DEFAULT_GOLD_END = "#B88A20"
-
-        private const val KEY_DYNAMIC = "settings/appearance.dynamicColor"
         private const val KEY_MODE = "settings/appearance.themeMode"
-        private const val KEY_BG = "settings/appearance.backgroundHex"
-        private const val KEY_GOLD_START = "settings/appearance.goldStartHex"
-        private const val KEY_GOLD_END = "settings/appearance.goldEndHex"
-        private const val KEY_FLOATING_NAV = "settings/appearance.floatingNavBar"
         private const val KEY_UI_STYLE = "settings/appearance.uiStyle"
     }
 }
@@ -328,15 +267,8 @@ data class AppUiState(
     val settings: GatewaySettings = GatewaySettings(),
     /** 代理设置。 */
     val proxy: ProxySettings = ProxySettings(),
-    val dynamicColor: Boolean = false,
     /** 明暗模式。 */
     val themeMode: ThemeMode = ThemeMode.System,
-    /** 页面底色覆盖；null 表示用默认底色。 */
-    val backgroundOverride: Color? = null,
-    /** 金色渐变起始色。 */
-    val goldStart: Color = defaultAppColors.goldStart,
-    /** 金色渐变结束色（也是金色文字色）。 */
-    val goldEnd: Color = defaultAppColors.goldEnd,
     val keepAlive: KeepAliveStatus? = null,
     /** 存储占用明细（含各类记录与设置）。 */
     val storage: StorageReport? = null,
@@ -388,9 +320,7 @@ data class AppUiState(
     val homeOrder: List<HomeWidget> = HomeWidget.entries,
     /** 首页被隐藏的组件。 */
     val homeHidden: Set<HomeWidget> = emptySet(),
-    /** 底部导航是否悬浮（主题设置里的开关，默认关闭）。 */
-    val floatingNavBar: Boolean = false,
-    /** 界面风格：ChatGPT（默认）、黑金或 Miuix（HyperOS）。 */
+    /** 界面风格：ChatGPT（默认）或 Miuix（HyperOS）。 */
     val uiStyle: UiStyle = UiStyle.ChatGPT,
 ) {
     /** 某个供应商的账号。 */
@@ -445,16 +375,10 @@ class AppViewModel(
 
     private val _state = MutableStateFlow(
         AppUiState(
-            dynamicColor = appearance.dynamicColor(),
             autoCheckUpdate = updateStore.autoCheck(),
             themeMode = appearance.themeMode(),
-            // 存储里的非法 HEX 一律回落到默认值，不让坏数据把界面卡死
-            backgroundOverride = appearance.backgroundHex()?.let { parseHexColor(it) },
-            goldStart = parseHexColor(appearance.goldStartHex()) ?: defaultAppColors.goldStart,
-            goldEnd = parseHexColor(appearance.goldEndHex()) ?: defaultAppColors.goldEnd,
             homeOrder = homeLayout.order(),
             homeHidden = homeLayout.hidden(),
-            floatingNavBar = appearance.floatingNavBar(),
             uiStyle = appearance.uiStyle(),
         ),
     )
@@ -465,9 +389,6 @@ class AppViewModel(
 
     /** 下次可重新发送验证码的时间，按供应商记（界面倒计时会随页面重置，不能只靠界面拦）。 */
     private val smsResendAt = HashMap<String, Long>()
-
-    /** 金色渐变去抖落盘的挂起任务；每次取色取消上一轮，松手后才真正写盘。 */
-    private var persistAppearanceJob: Job? = null
 
     /** 应用内更新的下载任务；取消时置 [cancelRequested] 让分段线程尽快收手。 */
     private var updateJob: Job? = null
@@ -1142,81 +1063,22 @@ class AppViewModel(
         return parsed.size
     }
 
-    fun setDynamicColor(enabled: Boolean) {
-        _state.value = _state.value.copy(dynamicColor = enabled)
-        viewModelScope.launch { withContext(Dispatchers.IO) { appearance.setDynamicColor(enabled) } }
-    }
-
     /** 切换明暗模式（立即生效并落盘）。 */
     fun setThemeMode(mode: ThemeMode) {
         _state.value = _state.value.copy(themeMode = mode)
         viewModelScope.launch { withContext(Dispatchers.IO) { appearance.setThemeMode(mode) } }
     }
 
-    /** 设置页面底色；[hex] 为 null 表示清除覆盖（恢复默认底色）。 */
-    fun setBackgroundOverride(hex: String?) {
-        if (hex == null) {
-            _state.value = _state.value.copy(backgroundOverride = null)
-            viewModelScope.launch { withContext(Dispatchers.IO) { appearance.setBackgroundHex(null) } }
-            return
-        }
-        val parsed = parseHexColor(hex)
-        if (parsed == null) {
-            notice("颜色代码需要是 #RRGGBB 格式")
-            return
-        }
-        _state.value = _state.value.copy(backgroundOverride = parsed)
-        val code = formatHex(parsed)
-        viewModelScope.launch { withContext(Dispatchers.IO) { appearance.setBackgroundHex(code) } }
-    }
-
-    /**
-     * 设置金色渐变两端；任一非法则整组忽略并提示。
-     *
-     * 界面状态立即更新（取色拖动时每帧都会调用），落盘走 300ms 去抖：
-     * 加密存储的写入是同步阻塞的，逐帧落盘会让拖动明显掉帧。
-     */
-    fun setGoldColors(startHex: String, endHex: String) {
-        val start = parseHexColor(startHex)
-        val end = parseHexColor(endHex)
-        if (start == null || end == null) {
-            notice("颜色代码需要是 #RRGGBB 格式")
-            return
-        }
-        _state.value = _state.value.copy(goldStart = start, goldEnd = end)
-        val startCode = formatHex(start)
-        val endCode = formatHex(end)
-        persistAppearanceJob?.cancel()
-        persistAppearanceJob = viewModelScope.launch {
-            delay(GOLD_PERSIST_DEBOUNCE_MS)
-            withContext(Dispatchers.IO) {
-                appearance.setGoldStartHex(startCode)
-                appearance.setGoldEndHex(endCode)
-            }
-        }
-    }
-
-    /** 恢复默认外观（界面风格、明暗模式、页面底色、金色渐变、悬浮底栏）。 */
+    /** 恢复默认外观（界面风格与明暗模式）。 */
     fun resetAppearance() {
-        persistAppearanceJob?.cancel()
         _state.value = _state.value.copy(
             uiStyle = UiStyle.ChatGPT,
             themeMode = ThemeMode.System,
-            backgroundOverride = null,
-            goldStart = defaultAppColors.goldStart,
-            goldEnd = defaultAppColors.goldEnd,
-            floatingNavBar = false,
         )
         viewModelScope.launch {
             withContext(Dispatchers.IO) { appearance.reset() }
             _state.value = _state.value.copy(notice = "外观主题已恢复默认")
         }
-    }
-
-    /** 底部导航悬浮开关。 */
-    fun setFloatingNavBar(enabled: Boolean) {
-        _state.value = _state.value.copy(floatingNavBar = enabled)
-        viewModelScope.launch { withContext(Dispatchers.IO) { appearance.setFloatingNavBar(enabled) } }
     }
 
     /** 切换界面风格（立即生效并落盘）。 */

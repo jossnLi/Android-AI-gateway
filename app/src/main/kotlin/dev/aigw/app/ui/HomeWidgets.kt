@@ -103,7 +103,7 @@ private data class TopologyProviderBranch(
  * - 中枢节点：网关（显示 :port，运行中呼吸发光，停止时静止置灰）
  * - 分支节点：真实有账号的供应商，显示供应商名 + 可用账号数
  * - 分支权重（线宽/流动/亮度）：按最近 50 次请求里该供应商的请求数占比；无请求时退化为可用账号数占比
- * - 在途请求：所在供应商高亮金色并流动光斑，没有在途时不流动、不高亮
+ * - 在途请求：所在供应商高亮强调色并流动光斑，没有在途时不流动、不高亮
  * - 多分支折叠：超过 4 个供应商时前 3 个展示，其余合并为「+N 其它」
  *
  * 与改版前的区别：原来这张卡底部还挂着「最近路由流水」与「上下文容量」两块，
@@ -111,8 +111,8 @@ private data class TopologyProviderBranch(
  */
 @Composable
 internal fun HomeTopologyWidget(state: AppUiState, modifier: Modifier = Modifier) {
-    val gold = LocalAppColors.current.goldStart
-    val goldEnd = LocalAppColors.current.goldEnd
+    val accent = LocalAppColors.current.accentStart
+    val accentEnd = LocalAppColors.current.accentEnd
     val palette = LocalAppColors.current.providerPalette
     val isRunning = state.running
 
@@ -225,14 +225,14 @@ internal fun HomeTopologyWidget(state: AppUiState, modifier: Modifier = Modifier
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(4.dp))
-                            .background(gold.copy(alpha = 0.16f))
+                            .background(accent.copy(alpha = 0.16f))
                             .padding(horizontal = 6.dp, vertical = 2.dp),
                     ) {
                         Text(
                             text = "${activeRequests.size} 在途",
                             style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
                             fontWeight = FontWeight.Bold,
-                            color = goldEnd,
+                            color = accentEnd,
                         )
                     }
                 }
@@ -312,8 +312,8 @@ internal fun HomeTopologyWidget(state: AppUiState, modifier: Modifier = Modifier
                     branches = branchById,
                     other = otherRect,
                     isRunning = isRunning,
-                    gold = gold,
-                    goldEnd = goldEnd,
+                    accent = accent,
+                    accentEnd = accentEnd,
                     phase = flowPhase,
                 )
 
@@ -326,8 +326,8 @@ internal fun HomeTopologyWidget(state: AppUiState, modifier: Modifier = Modifier
                     GatewayHubNode(
                         isRunning = isRunning,
                         port = state.port,
-                        gold = gold,
-                        goldEnd = goldEnd,
+                        accent = accent,
+                        accentEnd = accentEnd,
                         hasActive = hasActive,
                         modifier = Modifier.onGloballyPositioned { hubRect = it.boundsInRoot() },
                     )
@@ -343,7 +343,7 @@ internal fun HomeTopologyWidget(state: AppUiState, modifier: Modifier = Modifier
                             ProviderBranchRow(
                                 branch = branch,
                                 branchColor = branchColor,
-                                gold = gold,
+                                accent = accent,
                                 isRunning = isRunning,
                                 modifier = Modifier.onGloballyPositioned {
                                     rowRects[branch.providerId] = it.boundsInRoot()
@@ -378,7 +378,7 @@ internal fun HomeTopologyWidget(state: AppUiState, modifier: Modifier = Modifier
 private fun ProviderBranchRow(
     branch: TopologyProviderBranch,
     branchColor: Color,
-    gold: Color,
+    accent: Color,
     isRunning: Boolean,
     modifier: Modifier = Modifier,
 ) {
@@ -389,7 +389,7 @@ private fun ProviderBranchRow(
             .drawBehind {
                 if (isBranchActive) {
                     drawRoundRect(
-                        color = gold.copy(alpha = 0.15f),
+                        color = accent.copy(alpha = 0.15f),
                         size = size,
                         cornerRadius = CornerRadius(8.dp.toPx()),
                     )
@@ -398,7 +398,7 @@ private fun ProviderBranchRow(
             .background(MaterialTheme.colorScheme.surface)
             .border(
                 width = if (isBranchActive) 1.5.dp else 1.dp,
-                color = if (isBranchActive) gold else branchColor.copy(alpha = 0.45f),
+                color = if (isBranchActive) accent else branchColor.copy(alpha = 0.45f),
                 shape = RoundedCornerShape(8.dp),
             )
             .padding(horizontal = 10.dp, vertical = 5.dp),
@@ -424,7 +424,7 @@ private fun ProviderBranchRow(
                         Text(
                             text = "(${branch.activeCount}在途)",
                             style = MaterialTheme.typography.bodySmall.copy(fontSize = AppType.Label, fontFamily = FontFamily.Monospace),
-                            color = gold,
+                            color = accent,
                             fontWeight = FontWeight.Bold,
                         )
                     }
@@ -455,8 +455,8 @@ private fun BoxScope.TopologyWiresCanvas(
     branches: Map<String, TopologyProviderBranch>,
     other: Rect?,
     isRunning: Boolean,
-    gold: Color,
-    goldEnd: Color,
+    accent: Color,
+    accentEnd: Color,
     phase: State<Float>,
 ) {
     val box = container ?: return
@@ -485,7 +485,7 @@ private fun BoxScope.TopologyWiresCanvas(
             val stroke = (1.1f + weight * 2.4f).dp.toPx()
             drawPath(
                 path = path,
-                color = (if (active) gold else idleColor).copy(alpha = 0.5f + weight * 0.5f),
+                color = (if (active) accent else idleColor).copy(alpha = 0.5f + weight * 0.5f),
                 style = Stroke(width = stroke, cap = StrokeCap.Round),
             )
             if (active) {
@@ -494,12 +494,12 @@ private fun BoxScope.TopologyWiresCanvas(
                     val envelope = kotlin.math.sin(progress * kotlin.math.PI).toFloat()
                     val center = measure.getPosition(progress * measure.length)
                     drawCircle(
-                        color = goldEnd.copy(alpha = 0.28f * envelope),
+                        color = accentEnd.copy(alpha = 0.28f * envelope),
                         radius = stroke + 4.dp.toPx(),
                         center = center,
                     )
                     drawCircle(
-                        color = goldEnd.copy(alpha = envelope),
+                        color = accentEnd.copy(alpha = envelope),
                         radius = stroke / 2f + 2.dp.toPx(),
                         center = center,
                     )
@@ -509,13 +509,13 @@ private fun BoxScope.TopologyWiresCanvas(
     }
 }
 
-/** 网关中枢节点：运行中时金色描边 + 微发光晕，停止时置灰。 */
+/** 网关中枢节点：运行中时强调色描边 + 微发光晕，停止时置灰。 */
 @Composable
 private fun GatewayHubNode(
     isRunning: Boolean,
     port: Int,
-    gold: Color,
-    goldEnd: Color,
+    accent: Color,
+    accentEnd: Color,
     hasActive: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
@@ -526,7 +526,7 @@ private fun GatewayHubNode(
                 if (isRunning) {
                     val haloAlpha = if (hasActive) 0.22f else 0.10f
                     drawRoundRect(
-                        color = gold.copy(alpha = haloAlpha),
+                        color = accent.copy(alpha = haloAlpha),
                         size = size,
                         cornerRadius = CornerRadius(10.dp.toPx()),
                     )
@@ -535,7 +535,7 @@ private fun GatewayHubNode(
             .background(MaterialTheme.colorScheme.surface)
             .border(
                 width = if (hasActive) 1.5.dp else 1.dp,
-                color = if (isRunning) gold else MaterialTheme.colorScheme.outline,
+                color = if (isRunning) accent else MaterialTheme.colorScheme.outline,
                 shape = MaterialTheme.shapes.medium,
             )
             .padding(horizontal = 12.dp, vertical = 10.dp),
@@ -554,7 +554,7 @@ private fun GatewayHubNode(
                 text = ":$port",
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = AppType.Label, fontFamily = FontFamily.Monospace),
                 fontWeight = FontWeight.SemiBold,
-                color = if (isRunning) goldEnd else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (isRunning) accentEnd else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
@@ -670,10 +670,10 @@ private fun ReadinessTile(state: AppUiState, modifier: Modifier) {
     }
 }
 
-/** 环形进度：金色弧 + 灰底环，中间百分比。 */
+/** 环形进度：强调色弧 + 灰底环，中间百分比。 */
 @Composable
 private fun ReadinessRing(percent: Int, fraction: Float) {
-    val ringColor = LocalAppColors.current.goldStart
+    val ringColor = LocalAppColors.current.accentStart
     val trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
     Box(modifier = Modifier.size(44.dp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxWidth().height(44.dp)) {
@@ -752,11 +752,11 @@ private fun TodayTokensTile(state: AppUiState, modifier: Modifier) {
 @Composable
 private fun CreditsTile(state: AppUiState, modifier: Modifier) {
     val known = state.pool.creditsKnown > 0
-    val goldText = LocalAppColors.current.goldText
+    val accentText = LocalAppColors.current.accentText
     Tile(modifier, "已知额度") {
         BigNumber(
             value = if (known) formatCount(state.pool.totalCredits) else "—",
-            color = if (known) goldText else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (known) accentText else MaterialTheme.colorScheme.onSurfaceVariant,
         )
         TileNote(if (known) "已同步 ${state.pool.creditsKnown} 个账号" else "尚未同步额度")
     }
@@ -771,7 +771,7 @@ internal fun HomeTrendWidget(state: AppUiState) {
     val drawable = remember(trend) {
         trend.size >= 2 && trend.any { it.promptTokens > 0 || it.completionTokens > 0 }
     }
-    val gold = LocalAppColors.current.goldStart
+    val accent = LocalAppColors.current.accentStart
     SectionCard {
         SectionHeader("消耗趋势", action = if (trend.isEmpty()) null else "近 ${trend.size} 天")
         if (drawable) {
@@ -780,7 +780,7 @@ internal fun HomeTrendWidget(state: AppUiState) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                HomeLegendDot(gold, "输入")
+                HomeLegendDot(accent, "输入")
                 HomeLegendDot(DeepInk, "输出")
             }
         } else {
@@ -807,7 +807,7 @@ private fun HomeLegendDot(color: Color, text: String) {
 
 @Composable
 private fun HomeTrendChart(daily: List<UsageStats>, todayStart: Long) {
-    val gold = LocalAppColors.current.goldStart
+    val accent = LocalAppColors.current.accentStart
     val gridColor = MaterialTheme.colorScheme.surfaceContainerHighest
     val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
     val n = daily.size
@@ -845,7 +845,7 @@ private fun HomeTrendChart(daily: List<UsageStats>, todayStart: Long) {
         }
 
         drawLine(gridColor, Offset(gutterLeft, originY), Offset(gutterLeft + chartWidth, originY), strokeWidth = 1f)
-        drawHomeSeries(xs, inY, originY, gold)
+        drawHomeSeries(xs, inY, originY, accent)
         drawHomeSeries(xs, outY, originY, DeepInk)
 
         drawIntoCanvas { canvas ->

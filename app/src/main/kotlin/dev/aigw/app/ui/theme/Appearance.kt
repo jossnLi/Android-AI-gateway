@@ -11,59 +11,59 @@ enum class ThemeMode { Light, Dark, System }
 /**
  * 界面风格。
  *
- * [Default] 是本仓自建的黑金编辑排版；[Miuix] 换成小米 HyperOS（Miuix 组件库）的观感；
- * [ChatGPT] 是 ChatGPT 风格：白底/近黑底、灰面板、黑字、绿色仅作强调，按钮全部为胶囊。
- * 三套风格共用同一批页面与公共组件，差异集中在主题令牌与 [dev.aigw.app.ui.Components] 里的分流上。
+ * [Miuix] 换成小米 HyperOS（Miuix 组件库）的观感；
+ * [ChatGPT] 是 ChatGPT 风格：白底/近黑底、灰面板、黑字、绿色仅作强调，按钮全部为胶囊（默认）。
+ * 两套风格共用同一批页面与公共组件，差异集中在主题令牌与 [dev.aigw.app.ui.Components] 里的分流上。
  */
-enum class UiStyle { Default, Miuix, ChatGPT }
+enum class UiStyle { Miuix, ChatGPT }
 
 /**
- * 用户可自定义的外观色。
+ * 语义强调色。
  *
- * 只包含金色渐变的两端：其余语义色（绿/红/灰等）不随用户改变，
- * 避免自定义配色把错误态、成功态也染成金色而失去语义。
+ * 只包含强调色的两端（常规 / 加深），其余语义色（绿/红/灰等）不随用户改变，
+ * 避免自定义配色把错误态、成功态也染成强调色而失去语义。
  */
 data class AppColors(
-    val goldStart: Color,
-    val goldEnd: Color,
+    val accentStart: Color,
+    val accentEnd: Color,
 ) {
-    /** 金色文字：深金，在浅色底上比亮金更清晰。 */
-    val goldText: Color get() = goldEnd
+    /** 强调文字：加深一档，在浅色底上比亮色更清晰。 */
+    val accentText: Color get() = accentEnd
 
     /**
-     * 供应商区分色：首位跟随自定义金，其余为固定高区分度色。
+     * 供应商区分色：首位跟随强调色，其余为固定高区分度色。
      *
      * 供需要「按供应商着色」的地方使用（可用账号占比条、图例等）；
      * 按索引取用，故顺序即是稳定性的一部分，不要随手插色。
      */
     val providerPalette: List<Color> get() = listOf(
-        goldStart,          // 金——首位供应商
-        Color(0xFF3B82F6),  // 蓝
-        Color(0xFF10B981),  // 绿
-        Color(0xFF8B5CF6),  // 紫
-        Color(0xFFF59E0B),  // 橙
-        Color(0xFFEC4899),  // 粉
-        Color(0xFF06B6D4),  // 青
+        accentStart,       // 首位供应商跟随强调色
+        Color(0xFF3B82F6), // 蓝
+        Color(0xFF10B981), // 绿
+        Color(0xFF8B5CF6), // 紫
+        Color(0xFFF59E0B), // 橙
+        Color(0xFFEC4899), // 粉
+        Color(0xFF06B6D4), // 青
     )
 }
-
-/** 默认黑金配色。 */
-val defaultAppColors = AppColors(GoldAccent, GoldText)
 
 /** HyperOS 蓝：Miuix 风格的强调色（与组件库默认 primary 同值）。 */
 val MiuixBlue = Color(0xFF3482FF)
 
-/** Miuix 风格的强调色。用户自定义的金色渐变在这套风格下不生效，避免与 HyperOS 观感冲突。 */
+/** Miuix 风格的强调色。 */
 val miuixAppColors = AppColors(MiuixBlue, MiuixBlue)
 
 /** ChatGPT 品牌绿：松绿，浅底上比亮绿更稳，也只用作强调。 */
 val ChatGPTGreen = Color(0xFF2E5C4A)
 
-/** ChatGPT 风格的深绿，对应原「金色文字」的位置。 */
+/** ChatGPT 风格的深绿，对应强调文字。 */
 val ChatGPTGreenDark = Color(0xFF1F4437)
 
-/** ChatGPT 风格的强调色；自定义金与底色覆盖在这套风格下同样不生效。 */
+/** ChatGPT 风格的强调色。 */
 val chatgptAppColors = AppColors(ChatGPTGreen, ChatGPTGreenDark)
+
+/** 默认强调色（ChatGPT 绿）。 */
+val defaultAppColors = chatgptAppColors
 
 /** 当前生效的外观色；由 [AiGatewayTheme] 提供，UI 里用 `LocalAppColors.current` 读取。 */
 val LocalAppColors = staticCompositionLocalOf { chatgptAppColors }

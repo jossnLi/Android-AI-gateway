@@ -261,7 +261,7 @@ fun MeScreen(state: AppUiState, viewModel: AppViewModel, open: (SubPage) -> Unit
 }
 
 /**
- * 编辑式条目：左侧等宽编号 + 标题 + 灰色副标题，右侧真实元数据（为空则不显示）+ 金色箭头。
+ * 设置条目：左侧编号 + 标题 + 灰色副标题，右侧真实元数据（为空则不显示）+ 强调色箭头。
  */
 @Composable
 private fun EditorialRow(
@@ -304,7 +304,7 @@ private fun EditorialRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Text(text = "→", style = MaterialTheme.typography.bodyMedium, color = LocalAppColors.current.goldStart)
+            Text(text = "→", style = MaterialTheme.typography.bodyMedium, color = LocalAppColors.current.accentStart)
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
@@ -354,7 +354,6 @@ private fun appearanceMeta(state: AppUiState): String {
     val style = when (state.uiStyle) {
         dev.aigw.app.ui.theme.UiStyle.Miuix -> "Miuix"
         dev.aigw.app.ui.theme.UiStyle.ChatGPT -> "ChatGPT"
-        dev.aigw.app.ui.theme.UiStyle.Default -> "默认"
     }
     return style + " · " + mode
 }
@@ -606,13 +605,13 @@ private fun TrendSection(state: AppUiState) {
         return
     }
 
-    val gold = LocalAppColors.current.goldStart
+    val accent = LocalAppColors.current.accentStart
     TrendChart(trend, startOfDay(System.currentTimeMillis()))
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        LegendDot(gold, "输入")
+        LegendDot(accent, "输入")
         LegendDot(DeepInk, "输出")
         Text(
             text = "近 ${trend.size} 天",
@@ -637,7 +636,7 @@ private fun LegendDot(color: Color, text: String) {
 
 @Composable
 private fun TrendChart(daily: List<UsageStats>, todayStart: Long) {
-    val gold = LocalAppColors.current.goldStart
+    val accent = LocalAppColors.current.accentStart
     val gridColor = MaterialTheme.colorScheme.surfaceContainerHighest
     val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
     val n = daily.size
@@ -675,7 +674,7 @@ private fun TrendChart(daily: List<UsageStats>, todayStart: Long) {
         }
 
         drawLine(gridColor, Offset(gutterLeft, originY), Offset(gutterLeft + chartWidth, originY), strokeWidth = 1f)
-        drawSeries(xs, inY, originY, gold)
+        drawSeries(xs, inY, originY, accent)
         drawSeries(xs, outY, originY, DeepInk)
 
         drawIntoCanvas { canvas ->

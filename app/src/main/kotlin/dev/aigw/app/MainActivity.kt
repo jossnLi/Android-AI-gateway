@@ -99,7 +99,6 @@ import dev.aigw.app.ui.AppUiState
 import dev.aigw.app.ui.ApiSettingsScreen
 import dev.aigw.app.ui.CrashLogScreen
 import dev.aigw.app.ui.AppViewModel
-import dev.aigw.app.ui.AppearanceThemeScreen
 import dev.aigw.app.ui.ThemeSettingsScreen
 import dev.aigw.app.ui.CustomProviderScreen
 import dev.aigw.app.ui.CreditCenterScreen
@@ -154,10 +153,7 @@ class MainActivity : ComponentActivity() {
             viewModel = vm
             val state by vm.state.collectAsStateWithLifecycle()
             AiGatewayTheme(
-                dynamicColor = state.dynamicColor,
                 themeMode = state.themeMode,
-                appColors = AppColors(state.goldStart, state.goldEnd),
-                backgroundOverride = state.backgroundOverride,
                 uiStyle = state.uiStyle,
             ) {
                 AppRoot(vm, state)
@@ -233,18 +229,15 @@ private fun AppRoot(viewModel: AppViewModel, state: AppUiState) {
     BackHandler(enabled = subPage != null) {
         subPage = when (val page = subPage) {
             is SubPage.ProviderCredits -> SubPage.CreditCenter
-            SubPage.AppearanceTheme -> SubPage.ThemeSettings
             is SubPage.CustomProviderEdit ->
                 page.key?.let { SubPage.ProviderDetail(ProviderUiRegistry.CUSTOM_PREFIX + it) }
             else -> null
         }
     }
 
-    // Miuix 风格自带 HyperOS 底栏，不再叠加悬浮玻璃栏（那套是为黑金风格做的）；
-    // ChatGPT 风格用贴边的白/深灰底栏，也不要毛玻璃胶囊
+    // Miuix 风格自带 HyperOS 底栏；ChatGPT 风格用悬浮的玻璃胶囊底栏
     val miuix = state.uiStyle == UiStyle.Miuix
     val chatgpt = state.uiStyle == UiStyle.ChatGPT
-    val floatingNav = state.floatingNavBar && !miuix && !chatgpt
     // 玻璃风格的柔光底由根容器统一铺：Scaffold 自己保持透明，否则底栏那一块
     // 会被 containerColor 涂成实色，和页面的渐变接不上（实机上就是「底栏和页面不是一个底色」）。
     Box(
@@ -256,7 +249,7 @@ private fun AppRoot(viewModel: AppViewModel, state: AppUiState) {
             ),
     ) {
     CompositionLocalProvider(
-        LocalBottomContentPadding provides if (floatingNav) 78.dp else 0.dp,
+        LocalBottomContentPadding provides if (chatgpt) 78.dp else 0.dp,
         LocalRootAurora provides chatgpt,
     ) {
     Scaffold(
@@ -264,22 +257,16 @@ private fun AppRoot(viewModel: AppViewModel, state: AppUiState) {
         snackbarHost = { SnackbarHost(snackbarHostState) },
         // 悬浮底栏时让内容铺到屏幕底部，由导航栏自己层叠在上面；
         // 同时给内容区留出底栏高度，避免最后一屏内容被玻璃盖住。
-        contentWindowInsets = if (floatingNav) WindowInsets(0) else ScaffoldDefaults.contentWindowInsets,
+        contentWindowInsets = if (chatgpt) WindowInsets(0) else ScaffoldDefaults.contentWindowInsets,
         bottomBar = {
-            if (floatingNav) {
+            if (chatgpt) {
                 FloatingNavBar(tab, subPage, hazeState, onSelect = { item ->
                     subPage = null
                     tab = item
                     if (item == Tab.Models) viewModel.ensureModelsLoaded()
                 })
-            } else if (miuix) {
-                MiuixNavBar(tab, subPage, onSelect = { item ->
-                    subPage = null
-                    tab = item
-                    if (item == Tab.Models) viewModel.ensureModelsLoaded()
-                })
             } else {
-                DockedNavBar(tab, subPage, onSelect = { item ->
+                MiuixNavBar(tab, subPage, onSelect = { item ->
                     subPage = null
                     tab = item
                     if (item == Tab.Models) viewModel.ensureModelsLoaded()
@@ -293,7 +280,7 @@ private fun AppRoot(viewModel: AppViewModel, state: AppUiState) {
                 // 悬浮底栏时内容**铺满全屏**，不因 insets 向上抬：
                 // 否则底栏背后是一片空白背景，玻璃无像素可采样，看起来就是完全没模糊。
                 .then(
-                    if (floatingNav) {
+                    if (chatgpt) {
                         Modifier.hazeSource(hazeState)
                     } else {
                         Modifier.padding(bottom = insets.calculateBottomPadding())
@@ -365,11 +352,9 @@ private fun AppRoot(viewModel: AppViewModel, state: AppUiState) {
                 SubPage.ApiSettings -> ApiSettingsScreen(state, viewModel) { subPage = null }
                 SubPage.SecurityProtection -> SecurityProtectionScreen(state, viewModel) { subPage = null }
                 SubPage.Resilience -> ResilienceScreen(state, viewModel) { subPage = null }
-                SubPage.AppearanceTheme -> AppearanceThemeScreen(state, viewModel) { subPage = SubPage.ThemeSettings }
                 SubPage.ThemeSettings -> ThemeSettingsScreen(
                     state = state,
                     viewModel = viewModel,
-                    onOpenColors = { subPage = SubPage.AppearanceTheme },
                     onBack = { subPage = null },
                 )
                 SubPage.AccountTransfer -> AccountTransferScreen(state, viewModel) { subPage = null }
@@ -505,7 +490,7 @@ private fun AppRoot(viewModel: AppViewModel, state: AppUiState) {
 /**
  * Miuix 风格的底栏：HyperOS 的图标 + 文字，选中项加粗并换成强调色。
  *
- * 不只换色：HyperOS 底栏带顶部细分隔线、图标更大，选中态用强调色而非金色。
+ * 不只换色：HyperOS 底栏带顶部细分隔线、图标更大，选中态用强调色。
  */
 @Composable
 private fun MiuixNavBar(tab: Tab, subPage: SubPage?, onSelect: (Tab) -> Unit) {
@@ -527,64 +512,6 @@ private fun MiuixNavBar(tab: Tab, subPage: SubPage?, onSelect: (Tab) -> Unit) {
     }
 }
 
-/** 贴边底栏（默认）。ChatGPT 风格下选中项用正文色而不是金色。 */
-@Composable
-private fun DockedNavBar(tab: Tab, subPage: SubPage?, onSelect: (Tab) -> Unit) {
-    val chatgpt = LocalUiStyle.current == UiStyle.ChatGPT
-    val selectedColor = if (chatgpt) {
-        MaterialTheme.colorScheme.onSurface
-    } else {
-        LocalAppColors.current.goldStart
-    }
-    val unselectedColor = if (chatgpt) {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    } else {
-        Color(0xFF777777)
-    }
-    // 液态玻璃风格：底栏从「贴边白条 + 1px 顶线」改成悬浮半透明胶囊，让柔光背景从底下透上来。
-    val pillShape = RoundedCornerShape(26.dp)
-    Column {
-        NavigationBar(
-            modifier = if (chatgpt) {
-                Modifier
-                    .navigationBarsPadding()
-                    .padding(horizontal = 14.dp, vertical = 10.dp)
-                    .shadow(
-                        elevation = 10.dp,
-                        shape = pillShape,
-                        clip = false,
-                        ambientColor = Color(0x22271C12),
-                        spotColor = Color(0x33271C12),
-                    )
-                    .clip(pillShape)
-                    .border(1.dp, Color.White.copy(alpha = 0.92f), pillShape)
-            } else {
-                Modifier
-            },
-            containerColor = if (chatgpt) {
-                Color.White.copy(alpha = 0.72f)
-            } else {
-                MaterialTheme.colorScheme.surface
-            },
-        ) {
-            Tab.entries.forEach { item ->
-                NavigationBarItem(
-                    selected = subPage == null && tab == item,
-                    onClick = { onSelect(item) },
-                    icon = { Icon(item.icon, contentDescription = item.label) },
-                    label = { Text(item.label) },
-                    colors = NavigationBarItemDefaults.colors(
-                        indicatorColor = Color.Transparent,
-                        selectedIconColor = selectedColor,
-                        selectedTextColor = selectedColor,
-                        unselectedIconColor = unselectedColor,
-                        unselectedTextColor = unselectedColor,
-                    ),
-                )
-            }
-        }
-    }
-}
 /**
  * 悬浮底栏：iOS 26 液态玻璃胶囊。
  *
@@ -594,7 +521,7 @@ private fun DockedNavBar(tab: Tab, subPage: SubPage?, onSelect: (Tab) -> Unit) {
  */
 @Composable
 private fun FloatingNavBar(tab: Tab, subPage: SubPage?, haze: HazeState, onSelect: (Tab) -> Unit) {
-    val selectedGold = LocalAppColors.current.goldStart
+    val selectedAccent = LocalAppColors.current.accentStart
     val isLight = MaterialTheme.colorScheme.background.luminance() > 0.5f
     val tintAlpha = if (isLight) 0.18f else 0.14f
     val surfaceColor = MaterialTheme.colorScheme.surface
@@ -674,7 +601,7 @@ private fun FloatingNavBar(tab: Tab, subPage: SubPage?, haze: HazeState, onSelec
                             // 选中项用一层极淡的亮色“胶囊内胶囊”，而不是改文字颜色
                             .background(
                                 if (selected) {
-                                    LocalAppColors.current.goldStart.copy(alpha = if (isLight) 0.16f else 0.20f)
+                                    LocalAppColors.current.accentStart.copy(alpha = if (isLight) 0.16f else 0.20f)
                                 } else {
                                     Color.Transparent
                                 },
@@ -687,7 +614,7 @@ private fun FloatingNavBar(tab: Tab, subPage: SubPage?, haze: HazeState, onSelec
                         Icon(
                             imageVector = item.icon,
                             contentDescription = item.label,
-                            tint = if (selected) selectedGold else MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = if (selected) selectedAccent else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(22.dp),
                         )
                         // 只给选中项显示文字，未选中只留图标：这才是 iOS 胶囊栏的形态
@@ -695,7 +622,7 @@ private fun FloatingNavBar(tab: Tab, subPage: SubPage?, haze: HazeState, onSelec
                             Text(
                                 text = item.label,
                                 style = MaterialTheme.typography.labelMedium,
-                                color = selectedGold,
+                                color = selectedAccent,
                                 maxLines = 1,
                             )
                         }

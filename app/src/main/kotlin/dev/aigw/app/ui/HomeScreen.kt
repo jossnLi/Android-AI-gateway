@@ -418,9 +418,9 @@ private fun ActionButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // HyperOS 的主按钮是蓝色填充；黑金那套用黑底反白；ChatGPT 用胶囊 + 黑/白反色
+    // HyperOS 的主按钮是蓝色填充；ChatGPT 用胶囊 + 黑/白反色
     val miuix = LocalUiStyle.current == UiStyle.Miuix
-    val chatgpt = LocalUiStyle.current == UiStyle.ChatGPT
+    val chatgpt = LocalUiStyle.current != UiStyle.Miuix
     val shape = if (chatgpt) CircleShape else MaterialTheme.shapes.medium
     val fill = if (miuix) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
     Box(
@@ -487,7 +487,7 @@ private fun RecentCallRoutingFlow(call: CallRecord) {
 
     RoutingFlowRow(dotNeutral, "客户端请求", call.model.ifEmpty { "未记录" })
     RoutingFlowRow(
-        dotColor = LocalAppColors.current.goldStart,
+        dotColor = LocalAppColors.current.accentStart,
         label = "路由到",
         detail = "${call.providerId.uppercase()} · $accountDisplay",
     )
@@ -761,7 +761,7 @@ private fun ContextCapacityCard(state: AppUiState) {
                     Text(
                         text = if (expanded) "收起" else "显示全部 ${aggregated.size} 项",
                         style = MaterialTheme.typography.labelSmall,
-                        color = LocalAppColors.current.goldText,
+                        color = LocalAppColors.current.accentText,
                         modifier = Modifier
                             .clickable { expanded = !expanded }
                             .padding(vertical = 4.dp),

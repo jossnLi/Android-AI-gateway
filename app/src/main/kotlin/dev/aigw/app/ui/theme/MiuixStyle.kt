@@ -12,7 +12,7 @@ import top.yukonga.miuix.kmp.theme.darkColorScheme as miuixDarkColors
 import top.yukonga.miuix.kmp.theme.lightColorScheme as miuixLightColors
 
 /**
- * Miuix 风格的成功绿（沿用默认黑金那套的绿，HyperOS 自己没有绿色语义位）。
+ * Miuix 风格的成功绿（沿用全局语义绿，HyperOS 自己没有绿色语义位）。
  *
  * 项目里 `tertiary` 专指「成功 / 运行中 / 正向」，不能跟着 Miuix 的蓝色容器走，
  * 否则成功态会和普通强调色混在一起。
@@ -91,7 +91,7 @@ private fun miuixMaterialScheme(dark: Boolean): ColorScheme {
     }
 }
 
-/** Miuix 风格：分组卡片 16dp、内部小块 12dp，比黑金那套更圆更软。 */
+/** Miuix 风格：分组卡片 16dp、内部小块 12dp。 */
 private val MiuixShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
     small = RoundedCornerShape(12.dp),

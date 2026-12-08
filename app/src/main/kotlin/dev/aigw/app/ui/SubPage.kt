@@ -33,10 +33,7 @@ sealed interface SubPage {
     /** 并发与容错：并发闸门、重试退避与熔断器。 */
     data object Resilience : SubPage
 
-    /** 外观主题：明暗模式、配色方案与金色文字。 */
-    data object AppearanceTheme : SubPage
-
-    /** 主题设置：明暗模式、配色、底栏样式集中入口。 */
+    /** 主题设置：界面风格、明暗模式集中入口。 */
     data object ThemeSettings : SubPage
 
     /** 账号导入导出：备份与迁移（含明文凭证）。 */

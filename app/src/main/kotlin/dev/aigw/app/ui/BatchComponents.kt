@@ -30,7 +30,7 @@ import dev.aigw.app.ui.theme.LocalAppColors
  */
 @Composable
 fun BatchProgressCard(progress: BatchProgressUi) {
-    val gold = LocalAppColors.current.goldStart
+    val accent = LocalAppColors.current.accentStart
     SectionCard {
         Text(
             text = if (progress.total > 0) {
@@ -57,7 +57,7 @@ fun BatchProgressCard(progress: BatchProgressUi) {
                     .fillMaxWidth(fraction)
                     .padding(vertical = 3.dp)
                     .clip(CircleShape)
-                    .background(gold),
+                    .background(accent),
             )
         }
     }

@@ -135,7 +135,7 @@ private fun EditableWidgetFrame(
 ) {
     val shape = MaterialTheme.shapes.large
     val borderColor = if (dragging) {
-        LocalAppColors.current.goldStart
+        LocalAppColors.current.accentStart
     } else {
         MaterialTheme.colorScheme.outlineVariant
     }

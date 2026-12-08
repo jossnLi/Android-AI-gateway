@@ -22,7 +22,7 @@ import dev.aigw.app.ui.theme.ThemeMode
 import dev.aigw.app.ui.theme.UiStyle
 
 /**
- * 主题设置：把界面风格、明暗模式与配色集中到一处。
+ * 主题设置：界面风格与明暗模式。
  *
  * 只放「改了立刻看得见」的项；接入设置、安全防护这类功能开关仍留在「我的」首页。
  */
@@ -30,21 +30,16 @@ import dev.aigw.app.ui.theme.UiStyle
 fun ThemeSettingsScreen(
     state: AppUiState,
     viewModel: AppViewModel,
-    onOpenColors: () -> Unit,
     onBack: () -> Unit,
 ) {
-    val miuix = state.uiStyle == UiStyle.Miuix
-    val chatgpt = state.uiStyle == UiStyle.ChatGPT
     PageScaffold(
         title = "主题设置",
-        subtitle = "界面风格 · 明暗模式 · 配色",
+        subtitle = "界面风格 · 明暗模式",
         leading = { BackButton(onBack) },
     ) {
         EditorialGroupHeader("01", "界面风格")
         SectionCard(enterIndex = 0) {
             ModeChoice("ChatGPT", state.uiStyle == UiStyle.ChatGPT) { viewModel.setUiStyle(UiStyle.ChatGPT) }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            ModeChoice("默认（黑金）", state.uiStyle == UiStyle.Default) { viewModel.setUiStyle(UiStyle.Default) }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             ModeChoice("Miuix", state.uiStyle == UiStyle.Miuix) { viewModel.setUiStyle(UiStyle.Miuix) }
         }
@@ -58,58 +53,8 @@ fun ThemeSettingsScreen(
             ModeChoice("浅色", state.themeMode == ThemeMode.Light) { viewModel.setThemeMode(ThemeMode.Light) }
         }
 
-        // Miuix 用固定的 HyperOS 蓝、ChatGPT 用固定的品牌绿：动态取色、自定义金与玻璃悬浮栏
-        // 在这两套风格下都不生效，留着开关却看不出变化比不显示更让人困惑。
-        if (!miuix && !chatgpt) {
-            EditorialGroupHeader("03", "配色")
-            SectionCard(enterIndex = 2) {
-                SwitchRow(
-                    title = "动态取色",
-                    subtitle = "跟随系统壁纸生成配色，仅 Android 12 及以上生效",
-                    checked = state.dynamicColor,
-                    onCheckedChange = { viewModel.setDynamicColor(it) },
-                )
-            }
-
-            EditorialGroupHeader("04", "底栏")
-            SectionCard(enterIndex = 3) {
-                SwitchRow(
-                    title = "悬浮底栏",
-                    subtitle = "导航栏改为浮在内容上的圆角卡片，四周留白",
-                    checked = state.floatingNavBar,
-                    onCheckedChange = { viewModel.setFloatingNavBar(it) },
-                )
-            }
-
-            // 配色细节（底色、金色渐变）沿用原有的视觉编辑页
-            EditorialGroupHeader("05", "自定义颜色")
-            SectionCard(enterIndex = 4) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable(onClick = onOpenColors)
-                        .padding(vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text("页面底色与金色渐变", style = MaterialTheme.typography.titleSmall)
-                        Text(
-                            text = "色相环取色、HEX 输入与底色预设",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Text(
-                        text = "→",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = LocalAppColors.current.goldStart,
-                    )
-                }
-            }
-        }
-
-        EditorialGroupHeader(if (miuix || chatgpt) "03" else "06", "恢复默认")
-        SectionCard(enterIndex = if (miuix || chatgpt) 3 else 5) {
+        EditorialGroupHeader("03", "恢复默认")
+        SectionCard(enterIndex = 2) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -121,7 +66,7 @@ fun ThemeSettingsScreen(
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text("恢复默认外观", style = MaterialTheme.typography.titleSmall)
                     Text(
-                        text = "界面风格、明暗模式、页面底色、金色渐变与底栏样式一并还原",
+                        text = "界面风格与明暗模式一并还原",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -129,7 +74,7 @@ fun ThemeSettingsScreen(
                 Text(
                     text = "重置",
                     style = MaterialTheme.typography.labelLarge,
-                    color = LocalAppColors.current.goldText,
+                    color = LocalAppColors.current.accentText,
                 )
             }
         }
@@ -139,8 +84,8 @@ fun ThemeSettingsScreen(
 /** 单选行：标题 + 右侧选中块。 */
 @Composable
 private fun ModeChoice(title: String, selected: Boolean, onClick: () -> Unit) {
-    val gold = LocalAppColors.current.goldStart
-    val goldText = LocalAppColors.current.goldText
+    val accent = LocalAppColors.current.accentStart
+    val accentText = LocalAppColors.current.accentText
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -153,7 +98,7 @@ private fun ModeChoice(title: String, selected: Boolean, onClick: () -> Unit) {
         Text(
             text = title,
             style = MaterialTheme.typography.titleSmall,
-            color = if (selected) goldText else MaterialTheme.colorScheme.onSurface,
+            color = if (selected) accentText else MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f),
         )
         Box(Modifier.size(18.dp), contentAlignment = Alignment.Center) {
@@ -163,39 +108,12 @@ private fun ModeChoice(title: String, selected: Boolean, onClick: () -> Unit) {
                     .clip(MaterialTheme.shapes.small)
                     .then(
                         if (selected) {
-                            Modifier.background(gold)
+                            Modifier.background(accent)
                         } else {
                             Modifier.background(MaterialTheme.colorScheme.surfaceVariant)
                         },
                     ),
             )
         }
-    }
-}
-
-/** 开关行：标题 + 说明 + 右侧 Switch。 */
-@Composable
-private fun SwitchRow(
-    title: String,
-    subtitle: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, style = MaterialTheme.typography.titleSmall)
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        AppSwitch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
