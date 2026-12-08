@@ -104,7 +104,7 @@ fun PageHeader(
             modifier = Modifier
                 .fillMaxWidth()
                 .statusBarsPadding()
-                .padding(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 8.dp)
+                .padding(start = 18.dp, end = 18.dp, top = 4.dp, bottom = 4.dp)
                 // 页头自身也留出 48dp 的触控带：标题/返回/动作都挤在一条 34dp 的横带里
                 .heightIn(min = 48.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -265,8 +265,8 @@ fun PageScaffold(
                 .scrollFade()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp)
-                .padding(top = 16.dp, bottom = 16.dp + bottomInset),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+                .padding(top = 8.dp, bottom = 16.dp + bottomInset),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
             content = content,
         )
     }

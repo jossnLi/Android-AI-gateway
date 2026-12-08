@@ -10,6 +10,22 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.material3.ripple
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import dev.aigw.app.ui.Springs
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -249,7 +265,7 @@ private fun AppRoot(viewModel: AppViewModel, state: AppUiState) {
             ),
     ) {
     CompositionLocalProvider(
-        LocalBottomContentPadding provides if (chatgpt) 78.dp else 0.dp,
+        LocalBottomContentPadding provides if (chatgpt) 96.dp else 0.dp,
         LocalRootAurora provides chatgpt,
     ) {
     Scaffold(
@@ -259,13 +275,9 @@ private fun AppRoot(viewModel: AppViewModel, state: AppUiState) {
         // 同时给内容区留出底栏高度，避免最后一屏内容被玻璃盖住。
         contentWindowInsets = if (chatgpt) WindowInsets(0) else ScaffoldDefaults.contentWindowInsets,
         bottomBar = {
-            if (chatgpt) {
-                FloatingNavBar(tab, subPage, hazeState, onSelect = { item ->
-                    subPage = null
-                    tab = item
-                    if (item == Tab.Models) viewModel.ensureModelsLoaded()
-                })
-            } else {
+            // ChatGPT 风格不放 bottomBar：那里会给内容让出一条固定高度的位置，
+            // 玻璃胶囊就变成「贴在屏幕底部的一条栏」。它改成叠在内容之上的浮层（见外层 Box）。
+            if (!chatgpt) {
                 MiuixNavBar(tab, subPage, onSelect = { item ->
                     subPage = null
                     tab = item
@@ -378,6 +390,21 @@ private fun AppRoot(viewModel: AppViewModel, state: AppUiState) {
             }
         }
     }
+    }
+    // 悬浮玻璃胶囊：叠在内容之上，**不占布局位置**（Scaffold 已不再为它留一条底栏高度），
+    // 内容滚动时从玻璃下方穿过去，模糊采样到的就是真实内容。
+    if (chatgpt) {
+        FloatingNavBar(
+            tab = tab,
+            subPage = subPage,
+            haze = hazeState,
+            onSelect = { item ->
+                subPage = null
+                tab = item
+                if (item == Tab.Models) viewModel.ensureModelsLoaded()
+            },
+            modifier = Modifier.align(Alignment.BottomCenter),
+        )
     }
     }
 
@@ -520,7 +547,13 @@ private fun MiuixNavBar(tab: Tab, subPage: SubPage?, onSelect: (Tab) -> Unit) {
  * 铺满整屏再加圆角矩形看起来完全不是那个东西。
  */
 @Composable
-private fun FloatingNavBar(tab: Tab, subPage: SubPage?, haze: HazeState, onSelect: (Tab) -> Unit) {
+private fun FloatingNavBar(
+    tab: Tab,
+    subPage: SubPage?,
+    haze: HazeState,
+    onSelect: (Tab) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val selectedAccent = LocalAppColors.current.accentStart
     val isLight = MaterialTheme.colorScheme.background.luminance() > 0.5f
     val tintAlpha = if (isLight) 0.18f else 0.14f
@@ -540,10 +573,11 @@ private fun FloatingNavBar(tab: Tab, subPage: SubPage?, haze: HazeState, onSelec
     }
 
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            // 底边距收紧：胶囊贴着内容底部浮着，下方只留手势条的空间
+            .padding(horizontal = 16.dp, vertical = 10.dp),
         contentAlignment = Alignment.BottomCenter,
     ) {
         Box(
@@ -589,46 +623,117 @@ private fun FloatingNavBar(tab: Tab, subPage: SubPage?, haze: HazeState, onSelec
                 },
         ) {
             Row(
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Tab.entries.forEach { item ->
-                    val selected = subPage == null && tab == item
-                    Row(
-                        modifier = Modifier
-                            .clip(CircleShape)
-                            // 选中项用一层极淡的亮色“胶囊内胶囊”，而不是改文字颜色
-                            .background(
-                                if (selected) {
-                                    LocalAppColors.current.accentStart.copy(alpha = if (isLight) 0.16f else 0.20f)
-                                } else {
-                                    Color.Transparent
-                                },
-                            )
-                            .clickable { onSelect(item) }
-                            .padding(horizontal = 14.dp, vertical = 11.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        Icon(
-                            imageVector = item.icon,
-                            contentDescription = item.label,
-                            tint = if (selected) selectedAccent else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(22.dp),
-                        )
-                        // 只给选中项显示文字，未选中只留图标：这才是 iOS 胶囊栏的形态
-                        if (selected) {
-                            Text(
-                                text = item.label,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = selectedAccent,
-                                maxLines = 1,
-                            )
-                        }
-                    }
+                    NavGlassItem(
+                        item = item,
+                        selected = subPage == null && tab == item,
+                        isLight = isLight,
+                        onClick = { onSelect(item) },
+                    )
                 }
             }
+        }
+    }
+}
+
+/**
+ * 单个 tab：按压回弹 + 触感反馈 + 选中胶囊展开。
+ *
+ * 之前的实现是「直接改背景色 + 直接显隐文字」，点击既没有按下反馈，切换时文字还会瞬间
+ * 撑开/塌缩，整条胶囊跟着跳一下。这里补三件事：
+ * 1. 按下缩到 0.92、松手用 Bouncy 回弹，形成物理手感；
+ * 2. 触发一次轻触反馈（TextHandleMove），盲点也有回应；
+ * 3. 选中胶囊的底色、图标色、文字宽度都走插值，切换是「长出来」而不是「跳出来」。
+ */
+@Composable
+private fun NavGlassItem(
+    item: Tab,
+    selected: Boolean,
+    isLight: Boolean,
+    onClick: () -> Unit,
+) {
+    val accent = LocalAppColors.current.accentStart
+    val haptic = LocalHapticFeedback.current
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = when {
+            pressed -> 0.92f
+            selected -> 1.02f
+            else -> 1f
+        },
+        animationSpec = Springs.Bouncy,
+        label = "navScale",
+    )
+    val pill by animateFloatAsState(
+        targetValue = when {
+            selected -> if (isLight) 0.16f else 0.20f
+            pressed -> 0.10f
+            else -> 0f
+        },
+        animationSpec = tween(180),
+        label = "navPill",
+    )
+    val iconTint by animateColorAsState(
+        targetValue = if (selected) accent else MaterialTheme.colorScheme.onSurfaceVariant,
+        animationSpec = tween(200),
+        label = "navTint",
+    )
+    // 选中瞬间图标「弹一下」：切页是有反馈的，不是整条栏悄悄换个颜色
+    val iconScale by animateFloatAsState(
+        targetValue = if (selected) 1.08f else 1f,
+        animationSpec = Springs.Bouncy,
+        label = "navIcon",
+    )
+    Row(
+        modifier = Modifier
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .clip(CircleShape)
+            .background(accent.copy(alpha = pill))
+            .clickable(
+                interactionSource = interaction,
+                indication = ripple(bounded = true, color = accent.copy(alpha = 0.16f)),
+                onClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onClick()
+                },
+            )
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = item.icon,
+            contentDescription = item.label,
+            tint = iconTint,
+            modifier = Modifier
+                .size(22.dp)
+                .graphicsLayer {
+                    scaleX = iconScale
+                    scaleY = iconScale
+                },
+        )
+        // 只给选中项显示文字：这才是 iOS 胶囊栏的形态；宽度用动画展开，避免布局跳变
+        AnimatedVisibility(
+            visible = selected,
+            enter = fadeIn(tween(160)) +
+                expandHorizontally(tween(220, easing = FastOutSlowInEasing)),
+            exit = fadeOut(tween(120)) +
+                shrinkHorizontally(tween(170, easing = FastOutSlowInEasing)),
+        ) {
+            Text(
+                text = item.label,
+                style = MaterialTheme.typography.labelMedium,
+                color = accent,
+                maxLines = 1,
+                modifier = Modifier.padding(start = 6.dp),
+            )
         }
     }
 }
