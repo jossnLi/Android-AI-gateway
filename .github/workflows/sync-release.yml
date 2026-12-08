@@ -355,7 +355,7 @@ jobs:
           fi
 
       - name: 创建 Release 并上传 APK
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: v${{ needs.sync.outputs.version }}
           name: v${{ needs.sync.outputs.version }}
