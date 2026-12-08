@@ -98,7 +98,10 @@ fun PageHeader(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.background)
+            // 玻璃风格下页头不能自涂底色，否则会在柔光背景上盖一条实色横带
+            .then(
+                if (chatgpt) Modifier else Modifier.background(MaterialTheme.colorScheme.background),
+            )
             .statusBarsPadding()
             .padding(
                 start = 20.dp,
@@ -191,7 +194,14 @@ fun PageScaffold(
     // 悬浮底栏浮在内容之上，内容需要自己让出底部空间，否则最后一项会被玻璃盖住。
     // 用 CompositionLocal 而不是参数：页面上百处调用，不必逐个传。
     val bottomInset = LocalBottomContentPadding.current
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    // 液态玻璃风格：整页改用柔光渐变底，卡片才有东西可以「透」上来；
+    // 其它风格仍是纯色背景。
+    val glass = LocalUiStyle.current == UiStyle.ChatGPT
+    Column(
+        Modifier
+            .fillMaxSize()
+            .then(if (glass) Modifier.auroraBackdrop() else Modifier.background(MaterialTheme.colorScheme.background)),
+    ) {
         PageHeader(title, subtitle, leading, actions, onTitleClick)
         Column(
             modifier = Modifier
@@ -245,13 +255,20 @@ fun SectionCard(
     }
     Box(
         modifier = base
-            .clip(MaterialTheme.shapes.large)
-            .background(MaterialTheme.colorScheme.surface)
-            .border(
-                width = 1.dp,
-                color = if (chatgpt) MaterialTheme.colorScheme.outlineVariant
-                else MaterialTheme.colorScheme.outline,
-                shape = MaterialTheme.shapes.large,
+            .then(
+                if (chatgpt) {
+                    // 玻璃卡：柔影 + 高透白 + 一像素白边
+                    Modifier.glassCard(MaterialTheme.shapes.large, elevation = 5)
+                } else {
+                    Modifier
+                        .clip(MaterialTheme.shapes.large)
+                        .background(MaterialTheme.colorScheme.surface)
+                        .border(
+                            width = 1.dp,
+                            color = MaterialTheme.colorScheme.outline,
+                            shape = MaterialTheme.shapes.large,
+                        )
+                },
             ),
     ) {
         Column(

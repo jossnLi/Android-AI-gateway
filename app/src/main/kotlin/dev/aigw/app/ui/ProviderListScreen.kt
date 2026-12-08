@@ -22,9 +22,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.aigw.app.ui.providers.ProviderUiRegistry
+import dev.aigw.app.ui.theme.LocalUiStyle
+import dev.aigw.app.ui.theme.UiStyle
 
 /**
  * 供应商列表：每个供应商一张卡片（图标、说明、账号统计、启用开关），点进详情。
@@ -44,7 +47,7 @@ fun ProviderListScreen(
             Icon(
                 Icons.Filled.Add,
                 contentDescription = "添加自定义供应商",
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.clickable(onClick = onAddCustom).padding(6.dp),
             )
         },
@@ -60,11 +63,20 @@ fun ProviderListScreen(
             }
             return@PageScaffold
         }
-        // 图标底色渐变整页只建一次，不随每张卡片重建
-        val primaryContainer = MaterialTheme.colorScheme.primaryContainer
-        val secondaryContainer = MaterialTheme.colorScheme.secondaryContainer
-        val iconBrush = remember(primaryContainer, secondaryContainer) {
-            Brush.linearGradient(listOf(primaryContainer, secondaryContainer))
+        // 图标底色渐变整页只建一次，不随每张卡片重建。
+        // 玻璃风格下图标框是暖砂玻璃（不再是薄荷绿渐变），品牌图标本身保留原色。
+        val glass = LocalUiStyle.current == UiStyle.ChatGPT
+        // 主题色必须在 composable 作用域里取出来，不能塞进 remember 的 lambda（那不是 @Composable）
+        val themePair = listOf(
+            MaterialTheme.colorScheme.primaryContainer,
+            MaterialTheme.colorScheme.secondaryContainer,
+        )
+        val iconBrush = remember(glass, themePair) {
+            if (glass) {
+                Brush.linearGradient(listOf(Color(0xFFF8F0E2), Color(0xFFE9DFCA)))
+            } else {
+                Brush.linearGradient(themePair)
+            }
         }
         for ((index, provider) in state.providers.withIndex()) {
             val ui = remember(provider.id) { ProviderUiRegistry.of(provider.id) }
@@ -126,7 +138,7 @@ fun ProviderListScreen(
                     Icon(
                         Icons.AutoMirrored.Filled.KeyboardArrowRight,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
