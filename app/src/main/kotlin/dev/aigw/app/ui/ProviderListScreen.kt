@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -226,15 +227,15 @@ private fun ProviderGlassRow(
     val statusColor: Color
     when {
         provider.accountCount == 0 -> {
-            statusText = "未添加账号"
+            statusText = "未添加"
             statusColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
         }
         provider.usableCount > 0 -> {
-            statusText = "可用 ${provider.usableCount} / ${provider.accountCount}"
+            statusText = "可用 ${provider.usableCount}/${provider.accountCount}"
             statusColor = MaterialTheme.colorScheme.primary
         }
         else -> {
-            statusText = "全部不可用"
+            statusText = "不可用"
             statusColor = Color(0xFFA6503A)
         }
     }
@@ -242,74 +243,63 @@ private fun ProviderGlassRow(
         modifier = Modifier
             .fillMaxWidth()
             .bouncyClick(onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 16.dp),
+            .heightIn(min = 76.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Box(
             modifier = Modifier
-                .size(48.dp)
-                .clip(RoundedCornerShape(15.dp))
+                .size(44.dp)
+                .clip(RoundedCornerShape(14.dp))
                 .background(iconBrush)
-                .border(1.dp, GlassStroke, RoundedCornerShape(15.dp)),
+                .border(1.dp, GlassStroke, RoundedCornerShape(14.dp)),
             contentAlignment = Alignment.Center,
         ) {
-            // 28dp 槽位 × 各家光学系数：满幅色块的 logo 缩一档，线条图标几乎不动，
+            // 26dp 槽位 × 各家光学系数：满幅色块的 logo 缩一档，线条图标几乎不动，
             // 摆在一起才能做到「左边缘齐、视觉重量一致」
-            val slot = 28f * (ui?.iconOpticalScale ?: 1f)
+            val slot = 26f * (ui?.iconOpticalScale ?: 1f)
             ui?.Icon(Modifier.size(slot.dp))
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Text(
-                    text = provider.displayName,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (!provider.enabled) {
-                    Text(
-                        text = "已停用",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                    )
-                }
-            }
+            Text(
+                text = provider.displayName,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            // 说明只留一行：两行会让行高翻倍，七家供应商就撑满两屏
             Text(
                 text = ui?.description() ?: provider.id,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                // 字号抬到 14sp 后一行放不下「网页登录导入，走 SOLO 免费通道（国内 / 国际）」，
-                // 给两行而不是截断：供应商的说明正是点进去之前唯一能看的信息
-                maxLines = 2,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(5.dp),
-            ) {
-                Box(
-                    Modifier
-                        .size(6.dp)
-                        .clip(CircleShape)
-                        .background(statusColor),
-                )
-                Text(
-                    text = statusText,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = statusColor,
-                )
-            }
+        }
+        // 状态沉到右侧一行小字，不再独占第三行
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
+            Box(
+                Modifier
+                    .size(6.dp)
+                    .clip(CircleShape)
+                    .background(statusColor),
+            )
+            Text(
+                text = statusText,
+                style = MaterialTheme.typography.labelMedium,
+                color = statusColor,
+            )
         }
         Icon(
             Icons.AutoMirrored.Filled.KeyboardArrowRight,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.26f),
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(18.dp),
         )
     }
 }

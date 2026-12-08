@@ -28,6 +28,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -57,6 +58,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.aigw.app.ui.theme.AppType
 import dev.aigw.app.ui.theme.LocalAppColors
 import dev.aigw.app.ui.theme.LocalUiStyle
 import dev.aigw.app.ui.theme.UiStyle
@@ -121,8 +123,10 @@ fun PageHeader(
             ) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    // L1：全站页标题唯一尺寸。之前这里用 titleMedium（L3 18sp），
+                    // 而「记录」「我的」等页写的是 20/24sp，同一层级在两个页面能差 6sp。
+                    style = MaterialTheme.typography.titleLarge.copy(fontSize = AppType.L1),
+                    fontWeight = FontWeight.Bold,
                     letterSpacing = 0.sp,
                     color = MaterialTheme.colorScheme.onBackground,
                     maxLines = 1,
@@ -1147,6 +1151,108 @@ fun <T> MultiSelectSheet(
                     enabled = selected.isNotEmpty(),
                 ) { Text(confirmLabel(selected.size)) }
             }
+        }
+    }
+}
+
+/**
+ * 统一设置分组：一张玻璃面板里只放同质行，行与行之间一条内缩发丝线。
+ *
+ * 之前「我的」页把 14 个入口平铺成一大段，每行还带 01 / 02.3 的序号和英文副标题，
+ * 一屏扫下来没有任何视觉停顿，认知负担全压在用户身上。收进面板后，分组即语义。
+ */
+@Composable
+fun SettingGroup(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .then(
+                if (LocalUiStyle.current != UiStyle.Miuix) {
+                    Modifier.glassCard(MaterialTheme.shapes.large, elevation = 4)
+                } else {
+                    Modifier
+                        .clip(MaterialTheme.shapes.large)
+                        .background(MaterialTheme.colorScheme.surface)
+                },
+            )
+            .padding(vertical = 2.dp),
+        content = content,
+    )
+}
+
+/** 分组内的发丝分割线：左侧内缩到文字起点，右侧贴边。 */
+@Composable
+fun RowDivider(startIndent: Dp = 16.dp) {
+    HorizontalDivider(
+        modifier = Modifier.padding(start = startIndent),
+        thickness = 1.dp,
+        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+    )
+}
+
+/**
+ * 统一设置行：固定 52dp 触控高度、单一字号层级。
+ *
+ * 一行只允许「标题 + 右侧值 + 箭头」三件事。副标题不再是默认项——
+ * 说明文字只在离开标题就读不懂时才加（用 [hint] 传入）。
+ */
+@Composable
+fun SettingRow(
+    title: String,
+    value: String? = null,
+    hint: String? = null,
+    valueColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    trailing: (@Composable () -> Unit)? = null,
+    onClick: (() -> Unit)? = null,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .heightIn(min = 52.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (hint != null) {
+                Text(
+                    text = hint,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        if (value != null) {
+            Text(
+                text = value,
+                style = MaterialTheme.typography.bodySmall,
+                color = valueColor,
+                maxLines = 1,
+            )
+        }
+        if (trailing != null) {
+            trailing()
+        } else if (onClick != null) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
+                modifier = Modifier.size(18.dp),
+            )
         }
     }
 }

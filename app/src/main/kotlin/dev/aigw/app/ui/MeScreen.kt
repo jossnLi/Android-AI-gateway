@@ -75,188 +75,124 @@ fun MeScreen(state: AppUiState, viewModel: AppViewModel, open: (SubPage) -> Unit
 
     PageScaffold(
         title = "我的",
-        subtitle = "网关与偏好设置",
+        subtitle = "网关与偏好",
         onTitleClick = { showAbout = true },
+        actions = { StatusChip(running = state.running) },
     ) {
-        // 顶部事实陈述：全部取自可核实的运行状态
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        text = if (state.running) "本地网关 · 运行中" else "本地网关 · 已停止",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Text(
-                        text = "监听 :${state.port} · 供应商 ${state.providers.size}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Text(
-                    text = "${state.providers.size} 项",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Light,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-            }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        // 一屏之内只回答三个问题：网关开没开、能点去哪里、当前版本。
+        // 状态信息收成一行，不再用大数字「7 项」把视线从入口上拽走。
+        SettingGroup {
+            SettingRow(
+                title = if (state.running) "网关运行中" else "网关已停止",
+                hint = "端口 ${state.port} · ${state.providers.size} 个供应商 · ${state.pool.total} 个账号",
+            )
         }
 
-        EditorialGroupHeader("01", "外观与主题 · APPEARANCE")
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            EditorialRow(
-                "01",
-                "主题设置",
-                "明暗模式、配色、底栏样式",
-                appearanceMeta(state),
-            ) { open(SubPage.ThemeSettings) }
+        SectionLabel("外观")
+        SettingGroup {
+            SettingRow("主题", appearanceMeta(state)) { open(SubPage.ThemeSettings) }
         }
 
-        EditorialGroupHeader("02", "核心功能偏好 · CORE FUNCTIONS")
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            EditorialRow("02.1", "接入设置 · ENDPOINTS", "端口与 API Key", ":${state.port}") { open(SubPage.ApiSettings) }
-            EditorialRow(
-                "02.2",
-                "安全防护 · SECURITY",
-                "风控提示词替换、反审核脱敏与账号限速",
-                when {
-                    state.security.promptRewriteEnabled -> "提示词替换开启"
+        SectionLabel("连接与安全")
+        SettingGroup {
+            SettingRow("接入设置", ":${state.port}") { open(SubPage.ApiSettings) }
+            RowDivider()
+            SettingRow(
+                title = "安全防护",
+                value = when {
+                    state.security.promptRewriteEnabled -> "改写开启"
                     state.security.sanitizeEnabled -> "脱敏开启"
-                    else -> "全部关闭"
+                    else -> "未开启"
                 },
             ) { open(SubPage.SecurityProtection) }
-            EditorialRow(
-                "02.3",
-                "并发与容错 · RESILIENCE",
-                "并发闸门、重试退避与熔断器",
-                concurrencySummary(state.failover),
-            ) { open(SubPage.Resilience) }
-            EditorialRow(
-                "02.4",
-                "额度中心 · CREDITS",
-                "按供应商查看额度包明细",
-                if (state.pool.creditsKnown > 0) formatCount(state.pool.totalCredits) else "",
-            ) { open(SubPage.CreditCenter) }
-            EditorialRow("02.5", "用量统计 · TELEMETRY", "请求数、token 与成功率", formatTokens(state.today.totalTokens)) {
-                open(SubPage.Usage)
-            }
-            EditorialRow(
-                "02.6",
-                "代理设置 · NETWORK PROXY",
-                "多套配置，按供应商或区域决定是否走代理",
-                when {
+            RowDivider()
+            SettingRow("并发与容错", concurrencySummary(state.failover)) { open(SubPage.Resilience) }
+            RowDivider()
+            SettingRow(
+                title = "网络代理",
+                value = when {
                     state.proxy.profiles.isEmpty() -> "未配置"
-                    state.proxy.usable -> "使用中 ${state.proxy.activeProfile?.name.orEmpty()}"
-                    else -> "${state.proxy.profiles.size} 套配置"
+                    state.proxy.usable -> state.proxy.activeProfile?.name.orEmpty()
+                    else -> "${state.proxy.profiles.size} 套"
                 },
             ) { open(SubPage.Proxy) }
-            EditorialRow(
-                "02.7",
-                "保活与权限 · BACKGROUND",
-                "通知、电池优化与后台限制",
-                if (state.keepAlive?.allGood == true) "就绪" else "待配置",
+            RowDivider()
+            SettingRow(
+                title = "后台保活",
+                value = if (state.keepAlive?.allGood == true) "就绪" else "待配置",
             ) { open(SubPage.KeepAlive) }
-            EditorialSwitchRow(
-                index = "02.8",
-                title = "实时状态通知 · LIVE STATUS",
-                subtitle = "仅网关有请求时显示，点击回到 App",
-                checked = state.liveNotification,
-                onCheckedChange = { viewModel.setLiveNotification(it) },
+            RowDivider()
+            SettingRow(
+                title = "实时状态通知",
+                hint = "仅在有请求时显示",
+                trailing = {
+                    AppSwitch(
+                        checked = state.liveNotification,
+                        onCheckedChange = { viewModel.setLiveNotification(it) },
+                    )
+                },
             )
-            EditorialRow(
-                "02.9",
-                "账号导入导出 · ACCOUNTS BACKUP",
-                "按供应商与账号备份、迁移凭证",
-                "${state.pool.total} 个账号",
-            ) { open(SubPage.AccountTransfer) }
-            EditorialRow(
-                "02.10",
-                "客户端密钥 · CLIENT KEYS",
-                "谁能调用网关，可限制模型与用量",
-                if (state.clientKeys.isEmpty()) "未创建" else "${state.clientKeys.size} 把",
+        }
+
+        SectionLabel("数据")
+        SettingGroup {
+            SettingRow(
+                title = "额度中心",
+                value = if (state.pool.creditsKnown > 0) formatCount(state.pool.totalCredits) else "—",
+            ) { open(SubPage.CreditCenter) }
+            RowDivider()
+            SettingRow("用量统计", formatTokens(state.today.totalTokens)) { open(SubPage.Usage) }
+            RowDivider()
+            SettingRow("账号迁移", "${state.pool.total} 个") { open(SubPage.AccountTransfer) }
+            RowDivider()
+            SettingRow(
+                title = "客户端密钥",
+                value = if (state.clientKeys.isEmpty()) "未创建" else "${state.clientKeys.size} 把",
             ) { open(SubPage.ClientKeys) }
-            EditorialRow(
-                "02.11",
-                "路由组 · ROUTING GROUPS",
-                "多个模型合成一个对外模型名",
-                if (state.routingGroups.groups.isEmpty()) "未创建" else "${state.routingGroups.groups.size} 组",
+            RowDivider()
+            SettingRow(
+                title = "路由组",
+                value = if (state.routingGroups.groups.isEmpty()) "未创建" else "${state.routingGroups.groups.size} 组",
             ) { open(SubPage.RoutingGroups) }
-            EditorialRow(
-                "02.12",
-                "模型价格 · PRICING",
-                "按 token 计算调用费用",
-                if (state.pricing.prices.isEmpty()) "未配置" else "${state.pricing.prices.size} 个模型",
+            RowDivider()
+            SettingRow(
+                title = "模型价格",
+                value = if (state.pricing.prices.isEmpty()) "未配置" else "${state.pricing.prices.size} 个",
             ) { open(SubPage.ModelPricing) }
-            EditorialRow(
-                "02.13",
-                "请求改写 · REWRITE",
-                "模型别名、system 追加与思考标签",
-                rewriteSummary(state.middleware),
-            ) { open(SubPage.RequestRewrite) }
-            EditorialRow(
-                "02.14",
-                "崩溃日志 · CRASH",
-                "异常退出时的堆栈记录",
-                crashSummary(),
-            ) { open(SubPage.CrashLog) }
+            RowDivider()
+            SettingRow("请求改写", rewriteSummary(state.middleware)) { open(SubPage.RequestRewrite) }
+            RowDivider()
+            SettingRow("崩溃日志", crashSummary()) { open(SubPage.CrashLog) }
         }
 
-        EditorialGroupHeader("03", "架构关于 · ABOUT THE ENGINE")
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                text = "ai-gateway · 本地 OpenAI 兼容网关",
-                style = MaterialTheme.typography.titleSmall,
-            )
-            Text(
-                text = "把多个上游供应商（Trae / Loomy / WorkBuddy / Antigravity / 自定义）" +
-                    "统一成一个 OpenAI 兼容端点，供任意客户端调用。",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                text = "应用版本 ${appVersion(context)}",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+        SectionLabel("关于")
+        SettingGroup {
+            SettingRow(
+                title = "检查更新",
+                hint = "当前版本 ${appVersion(context)}",
+                value = if (state.updateChecking) "检查中…" else null,
+            ) { if (!state.updateChecking) viewModel.checkUpdate() }
+            RowDivider()
+            SettingRow("项目地址", "GitHub") { viewModel.openProjectRepo() }
+            RowDivider()
+            SettingRow(
+                title = "自动检查更新",
+                hint = "打开应用时后台检测，每天一次",
+                trailing = {
+                    AppSwitch(
+                        checked = state.autoCheckUpdate,
+                        onCheckedChange = { viewModel.setAutoCheckUpdate(it) },
+                    )
+                },
             )
         }
 
-        EditorialRow(
-            "04.1",
-            "检查更新 · CHECK UPDATE",
-            "从 GitHub Releases 获取最新版本",
-            if (state.updateChecking) "检查中…" else "",
-        ) { if (!state.updateChecking) viewModel.checkUpdate() }
-
-        EditorialRow(
-            "04.2",
-            "项目地址 · GITHUB",
-            "在浏览器打开源码仓库",
-            "GitHub",
-        ) { viewModel.openProjectRepo() }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text("自动检查更新", style = MaterialTheme.typography.titleSmall)
-                Text(
-                    "打开应用时后台检测，每天最多一次",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            AppSwitch(
-                checked = state.autoCheckUpdate,
-                onCheckedChange = { viewModel.setAutoCheckUpdate(it) },
-            )
-        }
+        Text(
+            text = "ai-gateway · 本地 OpenAI 兼容网关\n把多家上游供应商统一成一个 OpenAI 兼容端点。",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 4.dp, top = 4.dp, end = 4.dp),
+        )
     }
 }
 

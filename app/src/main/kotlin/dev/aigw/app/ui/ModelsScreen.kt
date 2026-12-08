@@ -199,7 +199,7 @@ fun ModelsScreen(state: AppUiState, viewModel: AppViewModel) {
                 end = 16.dp,
                 bottom = 20.dp + LocalBottomContentPadding.current,
             ),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (grouped.isEmpty()) {
                 if (state.modelsLoading) {
@@ -426,19 +426,35 @@ private fun ModelRow(
     onShowFailure: (String) -> Unit,
 ) {
     val glass = LocalUiStyle.current == UiStyle.ChatGPT
+    // 一行只讲两件事：这个模型叫什么、它多大/什么倍率。
+    // 能力标签（思考/联网/识图）与「复制」按钮原先都堆在行里，55 个模型时
+    // 每行四种字号、五种颜色，扫读成本比翻页还高——它们下沉到详情页。
+    val extra = model.model.extra
+    val contextText = if (model.model.contextWindow > 0) {
+        " · ${formatCount(model.model.contextWindow.toLong())} 上下文"
+    } else {
+        ""
+    }
+    val rateLabel = extra["rate"]?.takeIf { it.isNotBlank() }
+    // 标题去掉通道前缀（如 trae-cn/），只留能区分模型的那一段：完整 ID 三十来个字符
+    // 一行放不下，省略号恰好把「Turbo / Pro / Evolving」这些唯一的区别裁掉。
+    val shortId = model.fullId.removePrefix(model.routePrefix + "/").ifBlank { model.fullId }
+    val subLine = buildString {
+        if (model.model.name.isNotBlank() && model.model.name != shortId) {
+            append(model.model.name)
+            append(" · ")
+        }
+        append(if (model.model.contextWindow > 0) "${formatCount(model.model.contextWindow.toLong())} 上下文" else "上下文未知")
+        if (rateLabel != null) append(" · 倍率 $rateLabel")
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            // 玻璃风格：每条模型是一枚磨砂玻璃条，散落在柔光底上；其它风格保持无容器直排
-            .then(
-                if (glass) {
-                    Modifier
-                        .glassPanel(MaterialTheme.shapes.medium)
-                        .padding(horizontal = 12.dp, vertical = 10.dp)
-                } else {
-                    Modifier
-                },
-            ),
+            .then(if (glass) Modifier.glassPanel(MaterialTheme.shapes.medium) else Modifier)
+            .heightIn(min = 64.dp)
+            // 点整行复制模型名：不再单独放一枚 13dp 的复制图标
+            .clickable(onClick = onCopy)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -447,132 +463,57 @@ private fun ModelRow(
             Checkbox(
                 checked = exposed,
                 onCheckedChange = onToggleExposed,
-                modifier = Modifier.size(22.dp),
+                modifier = Modifier.size(20.dp),
             )
         }
-        // 左侧模型名与信息：点击复制模型名称
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .clip(MaterialTheme.shapes.small)
-                .clickable(onClick = onCopy)
-                .padding(vertical = 4.dp),
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text(
-                    text = model.fullId,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Icon(
-                    Icons.Filled.ContentCopy,
-                    contentDescription = "复制",
-                    tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
-                    modifier = Modifier.size(13.dp),
-                )
-            }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
-                text = buildString {
-                    append(model.model.name)
-                    if (model.model.contextWindow > 0) {
-                        append(" · 上下文 ${model.model.contextWindow}")
-                    }
-                },
+                text = shortId,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = subLine,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
-            // 能力标记：只有上游/供应商明确给了才显示，缺就不渲染（不猜）。
-            // 各家写 extra 的口径不统一（CodeBuddy 写 tools/vision="true"，Loomy 写 tool_call/attachment="1"），
-            // 这里把同义 key 与两种真假写法都认下，否则能力存在却显示不出来。
-            val extra = model.model.extra
-            fun flag(vararg keys: String): Boolean = keys.any { key ->
-                val v = extra[key]?.trim()?.lowercase()
-                v == "true" || v == "1"
-            }
-            val tags = buildList {
-                if (flag("reasoning")) add("思考")
-                if (flag("search", "web_search", "online")) add("联网")
-                if (flag("vision", "image", "attachment")) add("识图")
-                if (flag("tools", "tool_call", "toolcall")) add("工具")
-                extra["maxOutput"]?.takeIf { it.isNotBlank() }?.let { add("输出上限 $it") }
-                extra["vendor"]?.takeIf { it.isNotBlank() }?.let { add(it) }
-            }
-            if (tags.isNotEmpty()) {
-                Text(
-                    text = tags.joinToString(" · "),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
-                )
-            }
-            // 倍率与限时折扣：供应商（Trae 按积分倍率、CodeBuddy 按 credits）已算好，不显示等于白算
-            val rateLabel = extra["rate"]?.takeIf { it.isNotBlank() }
-            if (rateLabel != null) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp),
-                ) {
-                    Text(
-                        text = "倍率 $rateLabel",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    extra["rateDiscount"]?.takeIf { it.isNotBlank() }?.let { discount ->
-                        Text(
-                            text = "限时 $discount",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.tertiary,
-                        )
-                    }
-                }
-            }
         }
-
-        // 按钮左侧显示延迟：<5000ms 绿色，>=5000ms 橙色，失败/超时 红色
+        // 测试结果就地显示在按钮左边，只有「有结果」时才占位
         when (testStatus) {
-            is ModelTestStatus.Testing -> {
-                Text(
-                    text = "测试中...",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            is ModelTestStatus.Success -> {
-                val isFast = testStatus.latencyMs < 5000
-                Text(
-                    text = "${testStatus.latencyMs}ms",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = if (isFast) Color(0xFF2E7D32) else Color(0xFFEF6C00),
-                )
-            }
-            is ModelTestStatus.Failed -> {
-                Text(
-                    text = "失败：${testStatus.reason.take(60)}${if (testStatus.reason.length > 60) "…" else ""}",
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.error,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier
-                        .widthIn(max = 200.dp)
-                        .clip(MaterialTheme.shapes.small)
-                        .clickable { onShowFailure(testStatus.reason) }
-                        .padding(2.dp),
-                )
-            }
+            is ModelTestStatus.Testing -> Text(
+                text = "测试中",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            is ModelTestStatus.Success -> Text(
+                text = "${testStatus.latencyMs}ms",
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = if (testStatus.latencyMs < 5000) Color(0xFF2E7D32) else Color(0xFFEF6C00),
+            )
+            is ModelTestStatus.Failed -> Text(
+                text = "失败",
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier
+                    .clip(MaterialTheme.shapes.small)
+                    .clickable { onShowFailure(testStatus.reason) }
+                    .padding(horizontal = 2.dp, vertical = 4.dp),
+            )
             null -> Unit
         }
-
-        // 右侧 Q 弹测试按钮
+        // 右侧测试按钮：12sp 小胶囊，不再和标题争抢视觉重量
         Box(
             modifier = Modifier
                 .bouncyClick(enabled = testStatus !is ModelTestStatus.Testing, onClick = onTest)
                 .clip(MaterialTheme.shapes.small)
                 .background(
-                    if (glass) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                    if (glass) MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
                     else MaterialTheme.colorScheme.primaryContainer,
                 )
                 .padding(horizontal = 12.dp, vertical = 6.dp),
@@ -580,7 +521,7 @@ private fun ModelRow(
         ) {
             Text(
                 text = "测试",
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.SemiBold,
                 color = if (glass) MaterialTheme.colorScheme.primary
                 else MaterialTheme.colorScheme.onPrimaryContainer,

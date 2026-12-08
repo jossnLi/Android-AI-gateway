@@ -16,6 +16,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -216,21 +217,39 @@ object AppType {
  */
 private fun chatgptTypography(): Typography {
     val base = Typography()
+    // 必须显式指定无衬线族：设备换了主题字体后，sans-serif 别名可能被系统映射到宋体，
+    // 中文整页变衬线，数字还会走成旧式（高低错落）——截图里那种「半个页面的字都不一样高」
+    // 就是这么来的。这里把全站文字钉死在系统无衬线族上，数字用等宽数位（tnum）。
+    val sans = FontFamily.SansSerif
+    val numFeature = "tnum"
+    fun sansStyle(
+        style: androidx.compose.ui.text.TextStyle,
+        size: androidx.compose.ui.unit.TextUnit,
+        line: androidx.compose.ui.unit.TextUnit,
+        weight: FontWeight = FontWeight.Normal,
+        numeric: Boolean = false,
+    ) = style.copy(
+        fontFamily = sans,
+        fontSize = size,
+        lineHeight = line,
+        fontWeight = weight,
+        fontFeatureSettings = if (numeric) numFeature else style.fontFeatureSettings,
+    )
     return Typography(
-        displayLarge = base.displayLarge.copy(fontSize = AppType.L1, lineHeight = 32.sp, fontWeight = FontWeight.Black),
-        displayMedium = base.displayMedium.copy(fontSize = AppType.L1, lineHeight = 32.sp, fontWeight = FontWeight.Black),
-        displaySmall = base.displaySmall.copy(fontSize = AppType.L1, lineHeight = 31.sp, fontWeight = FontWeight.Black),
-        headlineLarge = base.headlineLarge.copy(fontSize = AppType.L2, lineHeight = 27.sp, fontWeight = FontWeight.Black),
-        headlineMedium = base.headlineMedium.copy(fontSize = AppType.L2, lineHeight = 26.sp, fontWeight = FontWeight.Black),
-        headlineSmall = base.headlineSmall.copy(fontSize = AppType.L2, lineHeight = 26.sp, fontWeight = FontWeight.Black),
-        titleLarge = base.titleLarge.copy(fontSize = AppType.L2, lineHeight = 26.sp, fontWeight = FontWeight.Black),
-        titleMedium = base.titleMedium.copy(fontSize = AppType.L3, lineHeight = 24.sp, fontWeight = FontWeight.Black),
-        titleSmall = base.titleSmall.copy(fontSize = AppType.L3, lineHeight = 23.sp, fontWeight = FontWeight.Black),
-        bodyLarge = base.bodyLarge.copy(fontSize = AppType.L4, lineHeight = 24.sp, fontWeight = FontWeight.Medium),
-        bodyMedium = base.bodyMedium.copy(fontSize = AppType.L4, lineHeight = 23.sp, fontWeight = FontWeight.Medium),
-        bodySmall = base.bodySmall.copy(fontSize = AppType.Meta, lineHeight = 20.sp),
-        labelLarge = base.labelLarge.copy(fontSize = AppType.L4, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold),
-        labelMedium = base.labelMedium.copy(fontSize = AppType.Caption, lineHeight = 18.sp),
-        labelSmall = base.labelSmall.copy(fontSize = AppType.Label, lineHeight = 16.sp),
+        displayLarge = sansStyle(base.displayLarge, AppType.L1, 32.sp, FontWeight.Black, numeric = true),
+        displayMedium = sansStyle(base.displayMedium, AppType.L1, 32.sp, FontWeight.Black, numeric = true),
+        displaySmall = sansStyle(base.displaySmall, AppType.L1, 31.sp, FontWeight.Black, numeric = true),
+        headlineLarge = sansStyle(base.headlineLarge, AppType.L2, 27.sp, FontWeight.Black),
+        headlineMedium = sansStyle(base.headlineMedium, AppType.L2, 26.sp, FontWeight.Black),
+        headlineSmall = sansStyle(base.headlineSmall, AppType.L2, 26.sp, FontWeight.Black),
+        titleLarge = sansStyle(base.titleLarge, AppType.L2, 26.sp, FontWeight.Black),
+        titleMedium = sansStyle(base.titleMedium, AppType.L3, 24.sp, FontWeight.Black),
+        titleSmall = sansStyle(base.titleSmall, AppType.L3, 23.sp, FontWeight.Black),
+        bodyLarge = sansStyle(base.bodyLarge, AppType.L4, 24.sp, FontWeight.Medium),
+        bodyMedium = sansStyle(base.bodyMedium, AppType.L4, 23.sp, FontWeight.Medium),
+        bodySmall = sansStyle(base.bodySmall, AppType.Meta, 20.sp),
+        labelLarge = sansStyle(base.labelLarge, AppType.L4, 22.sp, FontWeight.SemiBold),
+        labelMedium = sansStyle(base.labelMedium, AppType.Caption, 18.sp),
+        labelSmall = sansStyle(base.labelSmall, AppType.Label, 17.sp),
     )
 }
