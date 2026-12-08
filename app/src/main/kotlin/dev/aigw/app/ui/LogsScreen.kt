@@ -56,6 +56,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import dev.aigw.app.ui.theme.LocalUiStyle
+import dev.aigw.app.ui.theme.UiStyle
 import dev.aigw.app.ui.theme.WarningAmber
 import dev.aigw.core.gateway.GatewaySettings
 import dev.aigw.core.usage.CallRecord
@@ -114,7 +116,15 @@ fun LogsScreen(state: AppUiState, viewModel: AppViewModel) {
     // 本页自带骨架：筛选区固定在顶部，列表用 LazyColumn 懒加载。
     // 记录最多数百条、每条含大段原文，一次性组合全部卡片会明显卡顿；
     // 而 LazyColumn 不能嵌在 PageScaffold 的 verticalScroll 里（无限高度约束会崩），所以这里不走 PageScaffold。
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            // 玻璃风格下自绘柔光底，否则整页会被实色铺平、玻璃卡片无处可透
+            .then(
+                if (LocalUiStyle.current == UiStyle.ChatGPT) Modifier.auroraBackdrop()
+                else Modifier.background(MaterialTheme.colorScheme.background),
+            ),
+    ) {
         PageHeader(
             title = "记录",
             subtitle = "调用与请求日志",

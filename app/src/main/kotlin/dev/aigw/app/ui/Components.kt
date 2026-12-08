@@ -90,7 +90,7 @@ fun PageHeader(
     leading: (@Composable () -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
     onTitleClick: (() -> Unit)? = null,
-    compact: Boolean = false,
+    compact: Boolean = true,
 ) {
     val gold = LocalAppColors.current.goldStart
     val miuix = LocalUiStyle.current == UiStyle.Miuix
@@ -104,9 +104,11 @@ fun PageHeader(
             modifier = Modifier
                 .fillMaxWidth()
                 .statusBarsPadding()
-                .padding(start = 20.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
+                .padding(start = 18.dp, end = 14.dp, top = 6.dp, bottom = 6.dp)
+                // 页头自身也留出 44dp 的触控带：标题/返回/动作都挤在一条 34dp 的横带里
+                .heightIn(min = 44.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             leading?.invoke()
             Text(
@@ -116,6 +118,15 @@ fun PageHeader(
                 letterSpacing = 0.sp,
                 color = MaterialTheme.colorScheme.onBackground,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = if (onTitleClick != null) {
+                    Modifier
+                        .clip(CircleShape)
+                        .clickable(onClick = onTitleClick)
+                        .padding(vertical = 2.dp)
+                } else {
+                    Modifier
+                },
             )
             Text(
                 text = subtitle,
@@ -230,7 +241,7 @@ fun PageScaffold(
     leading: (@Composable () -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
     onTitleClick: (() -> Unit)? = null,
-    compactHeader: Boolean = false,
+    compactHeader: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     // 悬浮底栏浮在内容之上，内容需要自己让出底部空间，否则最后一项会被玻璃盖住。
@@ -597,6 +608,27 @@ fun AddressTile(value: String, onCopy: () -> Unit) {
 /** 二级页面的返回按钮。 */
 @Composable
 fun BackButton(onBack: () -> Unit) {
+    // 玻璃风格下返回键是 34dp 圆形玻璃钮，和列表页右上角的「+」同一规格，
+    // 左右对称的小圆钮是这套导航栏最省心的形状
+    if (LocalUiStyle.current == UiStyle.ChatGPT) {
+        Box(
+            modifier = Modifier
+                .size(34.dp)
+                .clip(CircleShape)
+                .background(GlassFillSoft)
+                .border(1.dp, GlassStroke, CircleShape)
+                .bouncyClick(onClick = onBack),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = "返回",
+                tint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+        return
+    }
     Icon(
         Icons.AutoMirrored.Filled.ArrowBack,
         contentDescription = "返回",
