@@ -100,7 +100,7 @@ internal fun HomeDesignScreen(
     val visible = state.homeOrder.filterNot { it in state.homeHidden }
 
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        HomeDesignTopBar(running = state.running, onEdit = onEdit, openLogs = openLogs, openUsage = openUsage)
+        HomeDesignTopBar(onEdit = onEdit, openLogs = openLogs, openUsage = openUsage)
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -140,13 +140,16 @@ internal fun HomeDesignScreen(
 // ------------------------------------------------------------------------- 顶栏
 
 /**
- * 紧凑顶栏：状态点 + 名字 + 小状态胶囊，右侧两个 32dp 圆钮。
+ * 紧凑顶栏：品牌方标 + 名字/副标题，右侧两个 32dp 圆钮。
  *
- * 不要大标题——这一屏的信息密度靠卡片承担，标题只在第一次进来的两秒里有意义。
+ * 这里**不重复状态**：紧挨着的 Hero 已经用 21sp 写着「运行中/已停止」，顶栏再挂一个灰胶囊，
+ * 一屏两个状态标签、还互相矛盾地一个灰一个黑，是最容易显得「没做完」的地方。
+ * 需要状态就看 Hero，顶栏只回答「这是哪个页面、能点什么」。
+ *
+ * 结构上对齐其它页的 [PageHeader]（标题 + 副标题 + 右侧动作），只是去掉了 24sp 大字与下划线。
  */
 @Composable
 private fun HomeDesignTopBar(
-    running: Boolean,
     onEdit: () -> Unit,
     openLogs: () -> Unit,
     openUsage: () -> Unit,
@@ -158,32 +161,37 @@ private fun HomeDesignTopBar(
             .fillMaxWidth()
             // 页面是 edge-to-edge 的：不自己让出状态栏，顶栏会和系统图标、挖孔压在一条线上
             .statusBarsPadding()
-            .height(46.dp)
+            .height(52.dp)
             .padding(start = 16.dp, end = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        StatusHaloDot(running = running, size = 6.dp)
-        Text(
-            text = "ai-gateway",
-            style = MaterialTheme.typography.titleSmall.copy(fontSize = 13.sp, letterSpacing = (-0.2).sp),
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
+        // 方标用 primaryContainer + 主色字，和快捷操作那四个圆形的图标底色是同一套语言
         Box(
             modifier = Modifier
-                .clip(PillShape)
-                .background(
-                    if (running) MaterialTheme.colorScheme.primaryContainer
-                    else MaterialTheme.colorScheme.secondaryContainer,
-                )
-                .padding(horizontal = 7.dp, vertical = 3.dp),
+                .size(28.dp)
+                .clip(RoundedCornerShape(9.dp))
+                .background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center,
         ) {
             Text(
-                text = if (running) "运行中" else "已停止",
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp),
+                text = "ai",
+                style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp, letterSpacing = (-0.3).sp),
                 fontWeight = FontWeight.Bold,
-                color = if (running) MaterialTheme.colorScheme.primary else muted(),
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+        Spacer(Modifier.width(9.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                text = "ai-gateway",
+                style = MaterialTheme.typography.titleSmall.copy(fontSize = 13.sp, letterSpacing = (-0.2).sp),
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = "本地 OpenAI 兼容网关",
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp),
+                color = muted(),
             )
         }
         Spacer(Modifier.weight(1f))
