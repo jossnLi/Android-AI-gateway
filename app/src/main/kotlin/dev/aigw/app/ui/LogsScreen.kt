@@ -5,25 +5,31 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -53,6 +59,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -86,6 +93,8 @@ fun LogsScreen(state: AppUiState, viewModel: AppViewModel) {
     var levelFilter by remember { mutableStateOf(LevelFilter.ALL) }
     var detail by remember { mutableStateOf<CallRecord?>(null) }
     var showLogSettings by remember { mutableStateOf(false) }
+    // 液态玻璃风格：自绘柔光底、分组面板、半透白控件
+    val glass = LocalUiStyle.current == UiStyle.ChatGPT
 
     // 停留在本页时自动刷新（只刷记录，不动低频数据）
     LaunchedEffect(tab) {
@@ -129,47 +138,101 @@ fun LogsScreen(state: AppUiState, viewModel: AppViewModel) {
             title = "记录",
             subtitle = "调用与请求日志",
             actions = {
-                IconButton(onClick = { viewModel.refresh() }) {
-                    Icon(Icons.Filled.Refresh, contentDescription = "刷新")
+                if (glass) {
+                    Box(
+                        modifier = Modifier
+                            .size(34.dp)
+                            .clip(CircleShape)
+                            .background(GlassFillSoft)
+                            .border(1.dp, GlassStroke, CircleShape)
+                            .bouncyClick { viewModel.refresh() },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            Icons.Filled.Refresh,
+                            contentDescription = "刷新",
+                            tint = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                } else {
+                    IconButton(onClick = { viewModel.refresh() }) {
+                        Icon(Icons.Filled.Refresh, contentDescription = "刷新")
+                    }
                 }
                 StatusChip(state.running)
             },
         )
 
         Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 2.dp, bottom = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ChoiceChip(LogTab.Calls.label, tab == LogTab.Calls) { tab = LogTab.Calls }
-                    ChoiceChip(LogTab.Requests.label, tab == LogTab.Requests) { tab = LogTab.Requests }
+                if (glass) {
+                    // 玻璃风格：两个标签做成 iOS 分段控件，比两枚独立胶囊更像「同一组互斥选项」
+                    GlassSegmented(
+                        options = LogTab.entries.map { it.label },
+                        selectedIndex = tab.ordinal,
+                        onSelect = { tab = LogTab.entries[it] },
+                        modifier = Modifier.weight(1f),
+                    )
+                } else {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ChoiceChip(LogTab.Calls.label, tab == LogTab.Calls) { tab = LogTab.Calls }
+                        ChoiceChip(LogTab.Requests.label, tab == LogTab.Requests) { tab = LogTab.Requests }
+                    }
+                    Spacer(Modifier.weight(1f))
                 }
                 // 两个标签下都保留设置入口；面板内容与标签无关（见下方 LogSettings 分组）
-                Row(
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surfaceVariant)
-                        .clickable { showLogSettings = !showLogSettings }
-                        .padding(horizontal = 10.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Icon(
-                        Icons.Filled.Settings,
-                        contentDescription = "日志设置",
-                        modifier = Modifier.size(16.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Text(
-                        text = if (showLogSettings) "收起设置" else "日志设置",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                if (glass) {
+                    Box(
+                        modifier = Modifier
+                            .size(38.dp)
+                            .clip(CircleShape)
+                            .background(if (showLogSettings) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else GlassFillSoft)
+                            .border(
+                                1.dp,
+                                if (showLogSettings) MaterialTheme.colorScheme.primary.copy(alpha = 0.18f) else GlassStroke,
+                                CircleShape,
+                            )
+                            .bouncyClick { showLogSettings = !showLogSettings },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            Icons.Filled.Settings,
+                            contentDescription = "日志设置",
+                            modifier = Modifier.size(18.dp),
+                            tint = if (showLogSettings) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                } else {
+                    Row(
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                            .clickable { showLogSettings = !showLogSettings }
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Icon(
+                            Icons.Filled.Settings,
+                            contentDescription = "日志设置",
+                            modifier = Modifier.size(16.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            text = if (showLogSettings) "收起设置" else "日志设置",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
             if (showLogSettings) {
@@ -189,38 +252,27 @@ fun LogsScreen(state: AppUiState, viewModel: AppViewModel) {
                     RequestLogSettings(state, viewModel)
                 }
             }
-            if (tab == LogTab.Calls) {
-                Text(
-                    text = "共 ${state.calls.size} 条记录",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // 原来这里是「黑体大数字标题 + 四枚筛选胶囊 + 两行说明」，把首屏压掉近三成。
+            // 现在压成一行灰字说明 + 一行筛选，数字并入说明句，标签与筛选紧贴列表。
+            Text(
+                text = if (tab == LogTab.Calls) {
+                    "共 ${state.calls.size} 条 · 点开看原文，长按删除"
+                } else {
+                    "共 ${logs.size} 条 · 只保留最近 ${state.settings.requestLogCapacity} 条"
+                },
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (tab == LogTab.Calls) {
                     StatusFilter.entries.forEach { option ->
                         ChoiceChip(option.label, filter == option, { filter = option })
                     }
-                }
-                Text(
-                    text = "点卡片看原文 · 长按删除 · 参数在右上「日志设置」里逐项调整",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                } else {
                     LevelFilter.entries.forEach { option ->
                         ChoiceChip(option.label, levelFilter == option) { levelFilter = option }
                     }
                 }
-                Text(
-                    text = "共 ${logs.size} 条日志 · 容量 ${state.settings.requestLogCapacity} 条",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Text(
-                    text = "网关与上游交互的流水，环形覆盖只保留最近若干条；参数在右上「日志设置」里逐项调整。",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
             }
         }
 
@@ -234,7 +286,8 @@ fun LogsScreen(state: AppUiState, viewModel: AppViewModel) {
                 end = 16.dp,
                 bottom = 20.dp + LocalBottomContentPadding.current,
             ),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            // 玻璃风格下条目之间不留缝：整列拼成一张分组面板，只在首尾收圆角
+            verticalArrangement = if (glass) Arrangement.spacedBy(0.dp) else Arrangement.spacedBy(14.dp),
         ) {
             if (tab == LogTab.Calls) {
                 if (calls.isEmpty()) {
@@ -243,6 +296,26 @@ fun LogsScreen(state: AppUiState, viewModel: AppViewModel) {
                             EmptyHint(
                                 title = "暂无调用记录",
                                 message = "用任一 API Key 调用本地网关后，记录会出现在这里。",
+                            )
+                        }
+                    }
+                } else if (glass) {
+                    itemsIndexed(calls, key = { _, record -> record.id }) { index, record ->
+                        var confirmDelete by remember { mutableStateOf(false) }
+                        GroupedGlassItem(index = index, count = calls.size, verticalPadding = 4.dp) {
+                            CallRow(
+                                record,
+                                onClick = { detail = record },
+                                // 长按只开确认框：删的是一条带完整原文的记录，误触代价太高
+                                onLongClick = { confirmDelete = true },
+                            )
+                        }
+                        if (confirmDelete) {
+                            ConfirmDestructiveDialog(
+                                title = "删除这条调用记录？",
+                                body = "${record.model} · ${statusLabel(record.status)}，删除后不可恢复。",
+                                onConfirm = { viewModel.deleteCall(record.id) },
+                                onDismiss = { confirmDelete = false },
                             )
                         }
                     }
@@ -277,8 +350,8 @@ fun LogsScreen(state: AppUiState, viewModel: AppViewModel) {
                 } else {
                     // key 用单调自增的 seq：时间戳+内容可能重复（同一秒内多条相同日志），
                     // 重复 key 会让 LazyColumn 直接崩溃。
-                    itemsIndexed(logs, key = { _, line -> line.seq }) { _, line ->
-                        SectionCard {
+                    itemsIndexed(logs, key = { _, line -> line.seq }) { index, line ->
+                        val body: @Composable () -> Unit = {
                             Text(
                                 text = line.render(),
                                 style = MaterialTheme.typography.bodySmall,
@@ -286,6 +359,11 @@ fun LogsScreen(state: AppUiState, viewModel: AppViewModel) {
                                 color = levelColor(line.level),
                                 modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
                             )
+                        }
+                        if (glass) {
+                            GroupedGlassItem(index = index, count = logs.size) { body() }
+                        } else {
+                            SectionCard { body() }
                         }
                     }
                 }
@@ -297,6 +375,91 @@ fun LogsScreen(state: AppUiState, viewModel: AppViewModel) {
         ModalBottomSheet(onDismissRequest = { detail = null }) {
             CallDetailSheet(record, viewModel)
         }
+    }
+}
+
+/**
+ * iOS 式分段控件：一枚半透白胶囊里嵌两段，选中段是实白 + 亮边。
+ *
+ * 用它而不是两枚 ChoiceChip，是因为两个标签是互斥的一对；两枚独立胶囊
+ * 读起来像两个并列入口，用户会以为能同时选中。
+ */
+@Composable
+private fun GlassSegmented(
+    options: List<String>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .clip(CircleShape)
+            .background(GlassFillSoft)
+            .border(1.dp, GlassStroke, CircleShape)
+            .padding(3.dp),
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
+        options.forEachIndexed { index, label ->
+            val selected = index == selectedIndex
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(CircleShape)
+                    .background(if (selected) Color.White else Color.Transparent)
+                    .then(if (selected) Modifier.border(1.dp, GlassStroke, CircleShape) else Modifier)
+                    .bouncyClick { onSelect(index) }
+                    .padding(vertical = 7.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                    color = if (selected) MaterialTheme.colorScheme.onSurface
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * 分组面板里的单条：自身只画填充与内侧分隔线，圆角只在首尾两端收。
+ *
+ * 这样 LazyColumn 依旧是懒加载的（每条仍是独立 item），视觉上却是一整张卡片，
+ * 不会像「一条一张卡」那样把页面切成一叠小方块。
+ */
+@Composable
+private fun GroupedGlassItem(
+    index: Int,
+    count: Int,
+    verticalPadding: Dp = 6.dp,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val radius = 22.dp
+    val shape = RoundedCornerShape(
+        topStart = if (index == 0) radius else 0.dp,
+        topEnd = if (index == 0) radius else 0.dp,
+        bottomStart = if (index == count - 1) radius else 0.dp,
+        bottomEnd = if (index == count - 1) radius else 0.dp,
+    )
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(GlassFill),
+    ) {
+        if (index != 0) {
+            HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                thickness = 1.dp,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
+            )
+        }
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp).padding(vertical = verticalPadding),
+            content = content,
+        )
     }
 }
 

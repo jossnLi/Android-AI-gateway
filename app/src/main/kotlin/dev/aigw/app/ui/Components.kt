@@ -433,14 +433,17 @@ fun StatusChip(running: Boolean) {
         modifier = Modifier
             .clip(CircleShape)
             .background(
-                if (chatgpt) MaterialTheme.colorScheme.surfaceVariant
-                else MaterialTheme.colorScheme.surface,
+                when {
+                    chatgpt -> GlassFillSoft
+                    else -> MaterialTheme.colorScheme.surface
+                },
             )
             .then(
-                if (miuix || chatgpt) {
-                    Modifier
-                } else {
-                    Modifier.border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+                when {
+                    // 玻璃风格：半透白 + 一像素亮边，与页头其它圆钮同一材质
+                    chatgpt -> Modifier.border(1.dp, GlassStroke, CircleShape)
+                    miuix -> Modifier
+                    else -> Modifier.border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
                 },
             )
             .padding(horizontal = 12.dp, vertical = 6.dp),
@@ -508,11 +511,16 @@ fun ChoiceChip(
     val miuix = LocalUiStyle.current == UiStyle.Miuix
     // ChatGPT 的分段控件：未选中是浅灰填充无描边，选中是近黑（深色下为近白）反色
     val chatgpt = LocalUiStyle.current == UiStyle.ChatGPT
+    // 玻璃风格下不再用「黑底反白」：实心黑胶囊在柔光底上重得像按钮。
+    // 未选中是半透白玻璃，选中是深松绿 14% 透明底 + 绿字，靠色相而非明度区分。
+    val glass = chatgpt
     // Miuix 的分段控件是浅灰底选中态，不再用「黑底反白」那套
     val container by animateColorAsState(
         targetValue = when {
+            selected && glass -> MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
             selected && miuix -> MaterialTheme.colorScheme.primary
             selected -> MaterialTheme.colorScheme.onSurface
+            glass -> GlassFillSoft
             chatgpt -> MaterialTheme.colorScheme.surfaceVariant
             else -> MaterialTheme.colorScheme.surface
         },
@@ -520,8 +528,10 @@ fun ChoiceChip(
         label = "choiceContainer",
     )
     val content = when {
+        selected && glass -> MaterialTheme.colorScheme.primary
         selected && miuix -> MaterialTheme.colorScheme.onPrimary
         selected -> MaterialTheme.colorScheme.surface
+        glass -> MaterialTheme.colorScheme.onSurfaceVariant
         else -> MaterialTheme.colorScheme.onSurface
     }
     Box(
@@ -530,16 +540,25 @@ fun ChoiceChip(
             .clip(CircleShape)
             .background(container)
             .then(
-                if ((miuix && selected) || chatgpt) {
-                    Modifier
-                } else {
-                    Modifier.border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+                when {
+                    glass -> Modifier.border(
+                        1.dp,
+                        if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.18f) else GlassStroke,
+                        CircleShape,
+                    )
+                    (miuix && selected) || chatgpt -> Modifier
+                    else -> Modifier.border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
                 },
             )
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 10.dp),
     ) {
-        Text(text, style = MaterialTheme.typography.labelLarge, color = content)
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = if (selected && glass) FontWeight.SemiBold else null,
+            color = content,
+        )
     }
 }
 
