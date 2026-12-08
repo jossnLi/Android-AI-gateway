@@ -47,7 +47,7 @@ jobs:
       version: ${{ steps.decide.outputs.version }}
       need_release: ${{ steps.decide.outputs.need_release }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           ref: main
           fetch-depth: 0
@@ -239,7 +239,7 @@ jobs:
     if: needs.sync.outputs.need_release == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           ref: main
           fetch-depth: 0
