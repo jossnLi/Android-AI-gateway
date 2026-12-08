@@ -39,8 +39,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -77,8 +81,49 @@ private val DistColors = listOf(Color(0xFF2E5C4A), Color(0xFF7C7A6C), Color(0xFF
 @Composable
 private fun muted(): Color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.62f)
 
-private val CardShape = RoundedCornerShape(18.dp)
-private val TileShape = RoundedCornerShape(15.dp)
+private val CardShape = RoundedCornerShape(12.dp)
+
+// ---------------------------------------------------------------- 液态玻璃材质
+// 没有真正的背景模糊（Compose 的 blur 只能糊自身内容，糊不了背后的东西），
+// 所以用「暖光渐变底 + 高透白卡 + 一像素白边 + 大扩散柔影」逼近 iOS 26 的观感。
+
+private val GlassFill = Color.White.copy(alpha = 0.74f)
+private val GlassFillSoft = Color.White.copy(alpha = 0.55f)
+private val GlassStroke = Color.White.copy(alpha = 0.95f)
+
+/** 卡片材质：柔影 → 圆角 → 半透明白 → 一像素高光边。顺序不能换，换了边会被裁掉。 */
+private fun Modifier.glassCard(shape: Shape): Modifier = this
+    .shadow(
+        elevation = 6.dp,
+        shape = shape,
+        clip = false,
+        ambientColor = Color(0x1F2A1C10),
+        spotColor = Color(0x2E2A1C10),
+    )
+    .clip(shape)
+    .background(GlassFill)
+    .border(1.dp, GlassStroke, shape)
+
+/** 三团柔光铺底：蜜桃（左上）→ 雾紫（右上）→ 薄荷（中下），模拟设计稿的多光源背景。 */
+private fun Modifier.auroraBackdrop(): Modifier = drawBehind {
+    drawRect(
+        Brush.linearGradient(
+            colors = listOf(Color(0xFFF6E6D2), Color(0xFFE9E3F2), Color(0xFFE2EDE4)),
+            start = Offset.Zero,
+            end = Offset(size.width, size.height),
+        ),
+    )
+    val peachCenter = Offset(size.width * 0.10f, -size.height * 0.03f)
+    val peachRadius = size.width * 0.72f
+    drawCircle(Brush.radialGradient(listOf(Color(0xD9F8D6B8), Color(0x00F8D6B8)), peachCenter, peachRadius), peachRadius, peachCenter)
+    val lilacCenter = Offset(size.width * 0.95f, size.height * 0.03f)
+    val lilacRadius = size.width * 0.62f
+    drawCircle(Brush.radialGradient(listOf(Color(0xC9D8D2F2), Color(0x00D8D2F2)), lilacCenter, lilacRadius), lilacRadius, lilacCenter)
+    val mintCenter = Offset(size.width * 0.45f, size.height * 0.42f)
+    val mintRadius = size.width * 0.85f
+    drawCircle(Brush.radialGradient(listOf(Color(0x8CDDEBE0), Color(0x00DDEBE0)), mintCenter, mintRadius), mintRadius, mintCenter)
+}
+private val TileShape = RoundedCornerShape(12.dp)
 private val PillShape = RoundedCornerShape(50)
 
 @Composable
@@ -99,15 +144,8 @@ internal fun HomeDesignScreen(
     val bottomInset = LocalBottomContentPadding.current
     val visible = state.homeOrder.filterNot { it in state.homeHidden }
 
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        HomeDesignTopBar(
-            onEdit = onEdit,
-            openLogs = openLogs,
-            openUsage = openUsage,
-            onCheckin = onCheckin,
-            onTaskCenter = openTaskCenter,
-            onRefreshCredits = onRefreshCredits,
-        )
+    Column(Modifier.fillMaxSize().auroraBackdrop()) {
+        HomeDesignTopBar(onEdit = onEdit, openLogs = openLogs, openUsage = openUsage)
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -160,9 +198,6 @@ private fun HomeDesignTopBar(
     onEdit: () -> Unit,
     openLogs: () -> Unit,
     openUsage: () -> Unit,
-    onCheckin: () -> Unit,
-    onTaskCenter: () -> Unit,
-    onRefreshCredits: () -> Unit,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
 
@@ -211,23 +246,6 @@ private fun HomeDesignTopBar(
             CircleIconButton(iconRes = R.drawable.ic_gw_more, label = "更多") { menuOpen = true }
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                 DropdownMenuItem(
-                    text = { Text("批量签到", style = MaterialTheme.typography.bodySmall) },
-                    onClick = { menuOpen = false; onCheckin() },
-                )
-                DropdownMenuItem(
-                    text = { Text("任务中心", style = MaterialTheme.typography.bodySmall) },
-                    onClick = { menuOpen = false; onTaskCenter() },
-                )
-                DropdownMenuItem(
-                    text = { Text("刷新额度", style = MaterialTheme.typography.bodySmall) },
-                    onClick = { menuOpen = false; onRefreshCredits() },
-                )
-                DropdownMenuItem(
-                    text = { Text("运行日志", style = MaterialTheme.typography.bodySmall) },
-                    onClick = { menuOpen = false; openLogs() },
-                )
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                DropdownMenuItem(
                     text = { Text("用量统计", style = MaterialTheme.typography.bodySmall) },
                     onClick = { menuOpen = false; openUsage() },
                 )
@@ -248,7 +266,7 @@ private fun CircleIconButton(iconRes: Int, label: String, onClick: () -> Unit) {
         modifier = Modifier
             .size(32.dp)
             .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surface)
+            .background(GlassFillSoft)
             .border(0.7.dp, MaterialTheme.colorScheme.outline, CircleShape)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
@@ -313,9 +331,7 @@ private fun GatewayHero(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(CardShape)
-            .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outline, CardShape)
+            .glassCard(CardShape)
             .padding(horizontal = 15.dp, vertical = 15.dp),
         verticalArrangement = Arrangement.spacedBy(11.dp),
     ) {
@@ -419,7 +435,7 @@ private fun AddressLine(label: String, value: String, onCopy: () -> Unit) {
             modifier = Modifier
                 .size(23.dp)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surface)
+                .background(GlassFillSoft)
                 .border(0.7.dp, MaterialTheme.colorScheme.outline, CircleShape)
                 .clickable(onClick = onCopy),
             contentAlignment = Alignment.Center,
@@ -480,9 +496,7 @@ private fun QuickTile(
     Column(
         modifier = modifier
             .height(71.dp)
-            .clip(TileShape)
-            .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outline, TileShape)
+            .glassCard(TileShape)
             .combinedClickable(onClick = onClick, onLongClick = onLongPress)
             .padding(horizontal = 9.dp),
         verticalArrangement = Arrangement.Center,
@@ -630,9 +644,7 @@ private fun MetricTile(modifier: Modifier = Modifier, content: @Composable () ->
     Column(
         modifier = modifier
             .height(89.dp)
-            .clip(TileShape)
-            .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outline, TileShape)
+            .glassCard(TileShape)
             .padding(horizontal = 12.dp, vertical = 11.dp),
     ) {
         content()
@@ -754,9 +766,7 @@ private fun DispatchDistribution(state: AppUiState) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(CardShape)
-            .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outline, CardShape)
+            .glassCard(CardShape)
             .padding(15.dp),
     ) {
         Row(verticalAlignment = Alignment.Bottom) {
@@ -875,9 +885,7 @@ private fun ConsumptionTrend(state: AppUiState) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(CardShape)
-            .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outline, CardShape)
+            .glassCard(CardShape)
             .padding(15.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -945,7 +953,7 @@ private fun SegmentedDays(current: Int, onChange: (Int) -> Unit) {
                     .then(
                         if (selected) {
                             Modifier
-                                .background(MaterialTheme.colorScheme.surface)
+                                .background(GlassFillSoft)
                                 .border(0.7.dp, MaterialTheme.colorScheme.outline, PillShape)
                         } else {
                             Modifier

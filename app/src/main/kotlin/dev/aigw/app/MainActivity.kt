@@ -13,6 +13,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -75,6 +76,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -523,13 +525,31 @@ private fun DockedNavBar(tab: Tab, subPage: SubPage?, onSelect: (Tab) -> Unit) {
     } else {
         Color(0xFF777777)
     }
-    // ChatGPT 的底栏是纯白 + 一条 1px 顶边线，和内容区的暖纸底拉开一层，不靠灰底分隔
+    // 液态玻璃风格：底栏从「贴边白条 + 1px 顶线」改成悬浮半透明胶囊，让柔光背景从底下透上来。
+    val pillShape = RoundedCornerShape(26.dp)
     Column {
-        if (chatgpt) {
-            HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outline)
-        }
         NavigationBar(
-            containerColor = MaterialTheme.colorScheme.surface,
+            modifier = if (chatgpt) {
+                Modifier
+                    .navigationBarsPadding()
+                    .padding(horizontal = 14.dp, vertical = 10.dp)
+                    .shadow(
+                        elevation = 10.dp,
+                        shape = pillShape,
+                        clip = false,
+                        ambientColor = Color(0x22271C12),
+                        spotColor = Color(0x33271C12),
+                    )
+                    .clip(pillShape)
+                    .border(1.dp, Color.White.copy(alpha = 0.92f), pillShape)
+            } else {
+                Modifier
+            },
+            containerColor = if (chatgpt) {
+                Color.White.copy(alpha = 0.66f)
+            } else {
+                MaterialTheme.colorScheme.surface
+            },
         ) {
             Tab.entries.forEach { item ->
                 NavigationBarItem(
