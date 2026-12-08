@@ -99,8 +99,9 @@ class HomeLayoutStore(private val store: KeyValueStore) {
         const val KEY_ORDER = "settings/home.order"
         const val KEY_HIDDEN = "settings/home.hidden"
         const val KEY_VERSION = "settings/home.layoutVersion"
-        const val LAYOUT_VERSION = "3"
+        const val LAYOUT_VERSION = "4"
 
-        val DEFAULT_HIDDEN = setOf(HomeWidget.SUMMARY, HomeWidget.LAST_CALL, HomeWidget.CONTEXT)
+        /** ChatGPT 首页不再放「快捷操作」四宫格（入口收进顶栏更多菜单），默认隐藏。 */
+        val DEFAULT_HIDDEN = setOf(HomeWidget.SUMMARY, HomeWidget.LAST_CALL, HomeWidget.CONTEXT, HomeWidget.ACTIONS)
     }
 }

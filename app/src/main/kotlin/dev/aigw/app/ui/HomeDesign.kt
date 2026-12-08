@@ -100,7 +100,14 @@ internal fun HomeDesignScreen(
     val visible = state.homeOrder.filterNot { it in state.homeHidden }
 
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        HomeDesignTopBar(onEdit = onEdit, openLogs = openLogs, openUsage = openUsage)
+        HomeDesignTopBar(
+            onEdit = onEdit,
+            openLogs = openLogs,
+            openUsage = openUsage,
+            onCheckin = onCheckin,
+            onTaskCenter = openTaskCenter,
+            onRefreshCredits = onRefreshCredits,
+        )
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -153,6 +160,9 @@ private fun HomeDesignTopBar(
     onEdit: () -> Unit,
     openLogs: () -> Unit,
     openUsage: () -> Unit,
+    onCheckin: () -> Unit,
+    onTaskCenter: () -> Unit,
+    onRefreshCredits: () -> Unit,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
 
@@ -201,14 +211,26 @@ private fun HomeDesignTopBar(
             CircleIconButton(iconRes = R.drawable.ic_gw_more, label = "更多") { menuOpen = true }
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                 DropdownMenuItem(
-                    text = { Text("用量统计", style = MaterialTheme.typography.bodySmall) },
-                    onClick = { menuOpen = false; openUsage() },
+                    text = { Text("批量签到", style = MaterialTheme.typography.bodySmall) },
+                    onClick = { menuOpen = false; onCheckin() },
+                )
+                DropdownMenuItem(
+                    text = { Text("任务中心", style = MaterialTheme.typography.bodySmall) },
+                    onClick = { menuOpen = false; onTaskCenter() },
+                )
+                DropdownMenuItem(
+                    text = { Text("刷新额度", style = MaterialTheme.typography.bodySmall) },
+                    onClick = { menuOpen = false; onRefreshCredits() },
                 )
                 DropdownMenuItem(
                     text = { Text("运行日志", style = MaterialTheme.typography.bodySmall) },
                     onClick = { menuOpen = false; openLogs() },
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                DropdownMenuItem(
+                    text = { Text("用量统计", style = MaterialTheme.typography.bodySmall) },
+                    onClick = { menuOpen = false; openUsage() },
+                )
                 DropdownMenuItem(
                     text = { Text("编排组件", style = MaterialTheme.typography.bodySmall) },
                     onClick = { menuOpen = false; onEdit() },
