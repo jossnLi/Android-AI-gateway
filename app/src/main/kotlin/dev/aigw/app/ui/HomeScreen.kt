@@ -133,23 +133,14 @@ fun HomeScreen(
     }
 
     // ChatGPT 风格首页用固定版式（暖纸 + 卡片），组件顺序仍走 homeOrder：
-    // STATUS/ACTIONS/METRICS/TOPOLOGY/TREND 五块换成新版式，其余组件沿用旧卡片。
     if (LocalUiStyle.current == UiStyle.ChatGPT) {
-        HomeDesignScreen(
+        HomeTab(
             state = state,
             onStart = ::startWithNotificationPermission,
             onStop = { viewModel.stopGateway() },
             onCopy = ::copy,
-            onCheckin = { viewModel.checkinAll() },
-            onRefreshCredits = { viewModel.refreshAllCredits() },
-            openTaskCenter = openTaskCenter,
-            openLogs = openLogs,
-            openUsage = openUsage,
-            onEdit = { editing = true },
-            onDismissOutcome = { viewModel.dismissBatchOutcome() },
-        ) { widget ->
-            HomeWidgetContent(widget, state, viewModel, ::startWithNotificationPermission, ::copy, openTaskCenter, openLogs, openUsage)
-        }
+            onOpenLogs = openLogs,
+        )
         return
     }
 

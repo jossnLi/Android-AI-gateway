@@ -24,13 +24,13 @@ import androidx.compose.ui.unit.dp
  */
 
 /** 玻璃填充：太白会失去通透，太透会看不清文字，0.74 是两者之间的位置。 */
-val GlassFill: Color = Color.White.copy(alpha = 0.74f)
+val GlassFill: Color = Color.White
 
 /** 卡片内部嵌套块（地址行、标签底）用更透的一档，避免和卡片本体糊成一块。 */
-val GlassFillSoft: Color = Color.White.copy(alpha = 0.55f)
+val GlassFillSoft: Color = Color(0xFFF4F4F1)
 
 /** 玻璃边缘那道亮线：真机上玻璃感有七成来自它。 */
-val GlassStroke: Color = Color.White.copy(alpha = 0.95f)
+val GlassStroke: Color = Color(0xFFEBEBE6)
 
 /**
  * 根容器已经铺好柔光底（见 MainActivity）。
@@ -40,18 +40,12 @@ val GlassStroke: Color = Color.White.copy(alpha = 0.95f)
  */
 val LocalRootAurora = staticCompositionLocalOf { false }
 
-private val GlassShadowAmbient = Color(0x1F2A1C10)
-private val GlassShadowSpot = Color(0x2E2A1C10)
+private val GlassShadowAmbient = Color(0x0A1A1A14)
+private val GlassShadowSpot = Color(0x0F1A1A14)
 
 /** 玻璃卡片：柔影 → 圆角 → 半透明白 → 一像素高光边。顺序不能换，换了边会被裁掉。 */
 fun Modifier.glassCard(shape: Shape, elevation: Int = 6): Modifier = this
-    .shadow(
-        elevation = elevation.dp,
-        shape = shape,
-        clip = false,
-        ambientColor = GlassShadowAmbient,
-        spotColor = GlassShadowSpot,
-    )
+    // 通体纯白 + 一条发丝边，几乎不投影：靠边界和留白分层，不靠阴影堆体积。
     .clip(shape)
     .background(GlassFill)
     .border(1.dp, GlassStroke, shape)
@@ -62,34 +56,17 @@ fun Modifier.glassPanel(shape: Shape): Modifier = this
     .background(GlassFill)
     .border(1.dp, GlassStroke, shape)
 
-/** 三团柔光铺底：蜜桃（左上）→ 雾紫（右上）→ 薄荷（中下）。 */
+/**
+ * 页面底色：近乎纯白的一层中性底。
+ *
+ * 之前是「蜜桃 + 雾紫 + 薄荷」三团柔光，本意是给玻璃卡提供透上来的色层，
+ * 实机上却把整页压成一块发灰的米色——白卡浮在上面像蒙了层雾，绿色强调也被染脏。
+ * 现在只保留顶部极淡的一层冷白渐变，卡片是纯白 + 发丝边，靠留白和分割线分层。
+ */
 fun Modifier.auroraBackdrop(): Modifier = drawBehind {
     drawRect(
-        Brush.linearGradient(
-            colors = listOf(Color(0xFFF6E6D2), Color(0xFFE9E3F2), Color(0xFFE2EDE4)),
-            start = Offset.Zero,
-            end = Offset(size.width, size.height),
+        Brush.verticalGradient(
+            colors = listOf(Color(0xFFFCFCFB), Color(0xFFF5F5F2)),
         ),
-    )
-    val peachCenter = Offset(size.width * 0.10f, -size.height * 0.03f)
-    val peachRadius = size.width * 0.72f
-    drawCircle(
-        Brush.radialGradient(listOf(Color(0xD9F8D6B8), Color(0x00F8D6B8)), peachCenter, peachRadius),
-        peachRadius,
-        peachCenter,
-    )
-    val lilacCenter = Offset(size.width * 0.95f, size.height * 0.03f)
-    val lilacRadius = size.width * 0.62f
-    drawCircle(
-        Brush.radialGradient(listOf(Color(0xC9D8D2F2), Color(0x00D8D2F2)), lilacCenter, lilacRadius),
-        lilacRadius,
-        lilacCenter,
-    )
-    val mintCenter = Offset(size.width * 0.45f, size.height * 0.42f)
-    val mintRadius = size.width * 0.85f
-    drawCircle(
-        Brush.radialGradient(listOf(Color(0x8CDDEBE0), Color(0x00DDEBE0)), mintCenter, mintRadius),
-        mintRadius,
-        mintCenter,
     )
 }
