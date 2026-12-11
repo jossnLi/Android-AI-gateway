@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 通知栏小图标：Android 要求纯白剪影，由系统着色。
-     状态栏实际只有 20dp 上下，启动图标那套「方块 + 6 节点 + 连线」在这里会糊成一团，
-     所以只保留中心方块与四条向外的短须：小尺寸下能看清，又还留着「汇聚」的意思。 -->
+<!-- 通知栏小图标：Android 要求纯白剪影（透明背景），由系统着色。
+     用 evenOdd 镂空出蜡笔小新标志性的浓眉、大圆眼与鼓脸颊轮廓，小尺寸下也能清晰辨认。 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
@@ -9,11 +8,19 @@
     android:viewportHeight="24"
     android:tint="#FFFFFF">
     <path
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="2"
-        android:strokeLineCap="round"
-        android:pathData="M17.5,12 L21.5,12 M12,17.5 L12,21.5 M6.5,12 L2.5,12 M12,6.5 L12,2.5" />
-    <path
         android:fillColor="#FFFFFF"
-        android:pathData="M9,6.5 L15,6.5 A2.5,2.5 0 0 1 17.5,9 L17.5,15 A2.5,2.5 0 0 1 15,17.5 L9,17.5 A2.5,2.5 0 0 1 6.5,15 L6.5,9 A2.5,2.5 0 0 1 9,6.5 Z" />
+        android:fillType="evenOdd"
+        android:pathData="
+            M 6,8
+            C 6,4 17,4 18,9.5
+            C 20,9.5 21,11 20.5,13
+            C 20,14.5 18.5,14.5 18,14.5
+            C 17,18 14,20 10,20
+            C 5.5,20 3,17.5 3,14
+            C 3,11 4.5,9 6,8 Z
+            M 6.5,8.4 L 10.2,7.1 L 10.6,8.3 L 6.9,9.6 Z
+            M 12.2,7.2 L 16.0,8.5 L 15.6,9.7 L 11.8,8.4 Z
+            M 8.5,12.4 m -1.75,0 a 1.75,1.75 0 1,0 3.5,0 a 1.75,1.75 0 1,0 -3.5,0
+            M 13.8,12.6 m -1.75,0 a 1.75,1.75 0 1,0 3.5,0 a 1.75,1.75 0 1,0 -3.5,0
+            M 7.0,16.5 C 8.0,17.4 9.2,17.4 10.0,16.4 C 9.1,16.8 8.0,16.8 7.0,16.5 Z" />
 </vector>
