@@ -4,6 +4,7 @@ import dev.aigw.core.provider.ProviderRegistry
 import dev.aigw.core.provider.antigravity.AntigravityProvider
 import dev.aigw.core.provider.chatgpt.ChatGPTProvider
 import dev.aigw.core.provider.codebuddy.CodeBuddyProvider
+import dev.aigw.core.provider.kiro.KiroProvider
 import dev.aigw.core.provider.loomy.LoomyProvider
 import dev.aigw.core.provider.raccoon.RaccoonProvider
 import dev.aigw.core.provider.trae.TraeConstants
@@ -70,6 +71,13 @@ internal fun registerBuiltinProviders(engine: GatewayEngine) {
 
     registry.register(
         RaccoonProvider(
+            hooks = engine.hooks,
+            nowMillis = { engine.now() },
+        ),
+    )
+
+    registry.register(
+        KiroProvider(
             hooks = engine.hooks,
             nowMillis = { engine.now() },
         ),

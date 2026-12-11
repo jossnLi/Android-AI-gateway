@@ -94,7 +94,7 @@ fun LogsScreen(state: AppUiState, viewModel: AppViewModel) {
     var detail by remember { mutableStateOf<CallRecord?>(null) }
     var showLogSettings by remember { mutableStateOf(false) }
     // 液态玻璃风格：自绘柔光底、分组面板、半透白控件
-    val glass = LocalUiStyle.current == UiStyle.ChatGPT
+    val glass = false
 
     // 停留在本页时自动刷新（只刷记录，不动低频数据）
     LaunchedEffect(tab) {

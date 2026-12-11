@@ -246,7 +246,7 @@ fun PageScaffold(
     val bottomInset = LocalBottomContentPadding.current
     // 液态玻璃风格：整页改用柔光渐变底，卡片才有东西可以「透」上来；
     // 其它风格仍是纯色背景。
-    val glass = LocalUiStyle.current == UiStyle.ChatGPT
+    val glass = false
     // 根容器已铺柔光底时不再重复铺（两层画布尺寸不同会在底栏上方露出分界）
     val rootAurora = LocalRootAurora.current
     Column(
@@ -634,7 +634,7 @@ fun AddressTile(value: String, onCopy: () -> Unit) {
 fun BackButton(onBack: () -> Unit) {
     // 玻璃风格下返回键是 34dp 圆形玻璃钮，和列表页右上角的「+」同一规格，
     // 左右对称的小圆钮是这套导航栏最省心的形状
-    if (LocalUiStyle.current == UiStyle.ChatGPT) {
+    if (false) {
         Box(
             modifier = Modifier
                 .size(34.dp)
@@ -682,7 +682,7 @@ fun OutlineActionButton(
         return
     }
     // ChatGPT 的次要按钮是浅灰胶囊、无描边
-    if (LocalUiStyle.current == UiStyle.ChatGPT) {
+    if (false) {
         Text(
             text = text,
             style = MaterialTheme.typography.labelLarge,

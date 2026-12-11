@@ -15,7 +15,7 @@ import kotlin.test.assertTrue
  */
 class CheckinOauthPolicyTest {
 
-    private val agentrouter = NewApiSiteProfile.builtins.first { it.key == "agentrouter" }
+    private val agentrouter = NewApiSiteProfile.AGENTROUTER
 
     // ---------------------------------------------------------------- 签到方式
 

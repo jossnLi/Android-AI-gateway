@@ -145,11 +145,12 @@ fun KeepAliveScreen(state: AppUiState, viewModel: AppViewModel, onBack: () -> Un
         }
 
         SectionCard(enterIndex = 3) {
+            val notifyOk = status?.notificationsGranted == true
             StatusRow(
                 title = "通知权限",
-                detail = if (status?.notificationsGranted == true) "已允许，常驻通知可见" else "未允许，后台通知不会显示",
-                ok = status?.notificationsGranted == true,
-                actionLabel = "去开启",
+                detail = if (notifyOk) "已允许，常驻通知可见" else "未允许，后台通知不会显示",
+                ok = notifyOk,
+                actionLabel = if (notifyOk) "已允许" else "去开启",
             ) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -157,34 +158,37 @@ fun KeepAliveScreen(state: AppUiState, viewModel: AppViewModel, onBack: () -> Un
                     launch(context, KeepAlive.notificationSettingsIntent(context), "无法打开通知设置")
                 }
             }
+            val batteryOk = status?.batteryUnrestricted == true
             StatusRow(
                 title = "电池优化",
-                detail = if (status?.batteryUnrestricted == true) {
+                detail = if (batteryOk) {
                     "已加入白名单（不限制耗电）"
                 } else {
                     "受系统电池优化限制，锁屏后可能被冻结、端口调不通"
                 },
-                ok = status?.batteryUnrestricted == true,
-                actionLabel = "不限制",
+                ok = batteryOk,
+                actionLabel = if (batteryOk) "不限制" else "去设置",
             ) {
                 // 部分 ROM 不支持直接请求，失败就退回到电池优化列表页
                 if (!launch(context, KeepAlive.batteryOptimizationIntent(context), null)) {
                     launch(context, KeepAlive.batterySettingsIntent(), "无法打开电池优化设置")
                 }
             }
+            val backgroundOk = status?.backgroundRestricted != true
             StatusRow(
                 title = "后台运行限制",
-                detail = if (status?.backgroundRestricted == true) "系统已限制本应用后台运行" else "未被系统限制后台运行",
-                ok = status?.backgroundRestricted != true,
-                actionLabel = "去设置",
+                detail = if (backgroundOk) "未被系统限制后台运行" else "系统已限制本应用后台运行",
+                ok = backgroundOk,
+                actionLabel = if (backgroundOk) "未限制" else "去设置",
             ) {
                 launch(context, KeepAlive.appDetailsIntent(context), "无法打开应用详情")
             }
+            val dataSaverOk = status?.dataSaverRestricted != true
             StatusRow(
                 title = "流量节省",
-                detail = if (status?.dataSaverRestricted == true) "已开启流量节省，后台联网可能受限" else "未开启流量节省",
-                ok = status?.dataSaverRestricted != true,
-                actionLabel = "去设置",
+                detail = if (dataSaverOk) "未开启流量节省" else "已开启流量节省，后台联网可能受限",
+                ok = dataSaverOk,
+                actionLabel = if (dataSaverOk) "未限制" else "去设置",
             ) {
                 launch(context, KeepAlive.appDetailsIntent(context), "无法打开应用详情")
             }
@@ -240,7 +244,7 @@ private fun StatusRow(
                 color = if (ok) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
             )
         }
-        ChoiceChip(actionLabel, selected = false, onClick = onAction)
+        ChoiceChip(actionLabel, selected = ok, onClick = onAction)
     }
 }
 

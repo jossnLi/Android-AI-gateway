@@ -34,18 +34,11 @@ fun ThemeSettingsScreen(
 ) {
     PageScaffold(
         title = "主题设置",
-        subtitle = "界面风格 · 明暗模式",
+        subtitle = "明暗模式",
         leading = { BackButton(onBack) },
     ) {
-        EditorialGroupHeader("01", "界面风格")
+        EditorialGroupHeader("01", "明暗模式")
         SectionCard(enterIndex = 0) {
-            ModeChoice("ChatGPT", state.uiStyle == UiStyle.ChatGPT) { viewModel.setUiStyle(UiStyle.ChatGPT) }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            ModeChoice("Miuix", state.uiStyle == UiStyle.Miuix) { viewModel.setUiStyle(UiStyle.Miuix) }
-        }
-
-        EditorialGroupHeader("02", "明暗模式")
-        SectionCard(enterIndex = 1) {
             ModeChoice("跟随系统", state.themeMode == ThemeMode.System) { viewModel.setThemeMode(ThemeMode.System) }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             ModeChoice("深色", state.themeMode == ThemeMode.Dark) { viewModel.setThemeMode(ThemeMode.Dark) }
@@ -53,8 +46,8 @@ fun ThemeSettingsScreen(
             ModeChoice("浅色", state.themeMode == ThemeMode.Light) { viewModel.setThemeMode(ThemeMode.Light) }
         }
 
-        EditorialGroupHeader("03", "恢复默认")
-        SectionCard(enterIndex = 2) {
+        EditorialGroupHeader("02", "恢复默认")
+        SectionCard(enterIndex = 1) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()

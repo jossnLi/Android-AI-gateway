@@ -103,20 +103,11 @@ class AppearanceStore(private val store: KeyValueStore) {
         store.delete(KEY_UI_STYLE)
     }
 
-    /** 界面风格；未写过或值非法时回落默认的 ChatGPT 风格。 */
-    fun uiStyle(): UiStyle = when (store.read(KEY_UI_STYLE)) {
-        "miuix" -> UiStyle.Miuix
-        else -> UiStyle.ChatGPT
-    }
+    /** 界面风格：固定为 Miuix。 */
+    fun uiStyle(): UiStyle = UiStyle.Miuix
 
     fun setUiStyle(style: UiStyle) {
-        store.write(
-            KEY_UI_STYLE,
-            when (style) {
-                UiStyle.Miuix -> "miuix"
-                UiStyle.ChatGPT -> "chatgpt"
-            },
-        )
+        store.write(KEY_UI_STYLE, "miuix")
     }
 
     companion object {
@@ -321,7 +312,7 @@ data class AppUiState(
     /** 首页被隐藏的组件。 */
     val homeHidden: Set<HomeWidget> = emptySet(),
     /** 界面风格：ChatGPT（默认）或 Miuix（HyperOS）。 */
-    val uiStyle: UiStyle = UiStyle.ChatGPT,
+    val uiStyle: UiStyle = UiStyle.Miuix,
 ) {
     /** 某个供应商的账号。 */
     fun accountsOf(providerId: String): List<AccountStatus> = accounts.filter { it.providerId == providerId }
@@ -1072,7 +1063,7 @@ class AppViewModel(
     /** 恢复默认外观（界面风格与明暗模式）。 */
     fun resetAppearance() {
         _state.value = _state.value.copy(
-            uiStyle = UiStyle.ChatGPT,
+            uiStyle = UiStyle.Miuix,
             themeMode = ThemeMode.System,
         )
         viewModelScope.launch {

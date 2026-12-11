@@ -189,7 +189,7 @@ private fun EditableWidgetFrame(
 @Composable
 internal fun HomeEditAction(editing: Boolean, onClick: () -> Unit) {
     // ChatGPT 风格的页头动作是 40dp 圆形图标按钮；描边胶囊摆在半粗标题旁边会显得零碎
-    if (LocalUiStyle.current == UiStyle.ChatGPT) {
+    if (false) {
         Box(
             modifier = Modifier
                 .size(40.dp)

@@ -76,7 +76,7 @@ fun ModelsScreen(state: AppUiState, viewModel: AppViewModel) {
     val grouped = remember(state.models) { state.models.groupBy { it.routePrefix } }
     val exposure = state.modelExposure
     // 液态玻璃风格：整页铺柔光底，模型行才有东西可透（根容器铺过就不再铺）
-    val glass = LocalUiStyle.current == UiStyle.ChatGPT
+    val glass = false
     val rootAurora = LocalRootAurora.current
     // 折叠状态：记「被折叠」的分组（默认全展开）。
     //
@@ -158,35 +158,37 @@ fun ModelsScreen(state: AppUiState, viewModel: AppViewModel) {
             },
         )
 
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
-        ) {
-            // 顶部细条流式进度指示
-            AnimatedVisibility(
-                visible = state.modelsLoading,
-                enter = fadeIn(tween(200)) + expandVertically(tween(200)),
-                exit = fadeOut(tween(200)) + shrinkVertically(tween(200)),
+        if (state.modelsLoading || state.modelsError.isNotEmpty()) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
             ) {
-                LinearProgressIndicator(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(MaterialTheme.shapes.small)
-                        .height(3.dp),
-                    // 玻璃风格下压淡一档：实色绿条横在柔光底上像一条硬分隔线
-                    color = if (glass) MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
-                    else MaterialTheme.colorScheme.primary,
-                    trackColor = if (glass) GlassStroke
-                    else MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                )
-            }
-
-            if (state.modelsError.isNotEmpty()) {
-                SectionCard(enterIndex = 0, modifier = Modifier.padding(top = 14.dp)) {
-                    Text(
-                        text = "拉取模型目录时有报错：${state.modelsError}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
+                // 顶部细条流式进度指示
+                AnimatedVisibility(
+                    visible = state.modelsLoading,
+                    enter = fadeIn(tween(200)) + expandVertically(tween(200)),
+                    exit = fadeOut(tween(200)) + shrinkVertically(tween(200)),
+                ) {
+                    LinearProgressIndicator(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(MaterialTheme.shapes.small)
+                            .height(3.dp),
+                        color = MaterialTheme.colorScheme.primary,
+                        trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
                     )
+                }
+
+                if (state.modelsError.isNotEmpty()) {
+                    SectionCard(
+                        enterIndex = 0,
+                        modifier = if (state.modelsLoading) Modifier.padding(top = 14.dp) else Modifier,
+                    ) {
+                        Text(
+                            text = "拉取模型目录时有报错：${state.modelsError}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
                 }
             }
         }
@@ -369,7 +371,7 @@ fun ModelsScreen(state: AppUiState, viewModel: AppViewModel) {
  */
 @Composable
 private fun ExposureToggle(enabled: Boolean, onClick: () -> Unit) {
-    val glass = LocalUiStyle.current == UiStyle.ChatGPT
+    val glass = false
     Row(
         modifier = Modifier
             .clip(CircleShape)
@@ -425,7 +427,7 @@ private fun ModelRow(
     onTest: () -> Unit,
     onShowFailure: (String) -> Unit,
 ) {
-    val glass = LocalUiStyle.current == UiStyle.ChatGPT
+    val glass = false
     // 一行只讲两件事：这个模型叫什么、它多大/什么倍率。
     // 能力标签（思考/联网/识图）与「复制」按钮原先都堆在行里，55 个模型时
     // 每行四种字号、五种颜色，扫读成本比翻页还高——它们下沉到详情页。

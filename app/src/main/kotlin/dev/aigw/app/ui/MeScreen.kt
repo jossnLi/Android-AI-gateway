@@ -287,11 +287,7 @@ private fun appearanceMeta(state: AppUiState): String {
         dev.aigw.app.ui.theme.ThemeMode.Dark -> "深色"
         dev.aigw.app.ui.theme.ThemeMode.System -> "自动"
     }
-    val style = when (state.uiStyle) {
-        dev.aigw.app.ui.theme.UiStyle.Miuix -> "Miuix"
-        dev.aigw.app.ui.theme.UiStyle.ChatGPT -> "ChatGPT"
-    }
-    return style + " · " + mode
+    return "Miuix · " + mode
 }
 
 private fun appVersion(context: android.content.Context): String = runCatching {

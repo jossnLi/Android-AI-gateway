@@ -133,7 +133,7 @@ fun HomeScreen(
     }
 
     // ChatGPT 风格首页用固定版式（暖纸 + 卡片），组件顺序仍走 homeOrder：
-    if (LocalUiStyle.current == UiStyle.ChatGPT) {
+    if (false) {
         HomeTab(
             state = state,
             onStart = ::startWithNotificationPermission,

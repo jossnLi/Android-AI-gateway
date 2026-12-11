@@ -50,7 +50,7 @@ fun ProviderListScreen(
     onOpen: (String) -> Unit,
     onAddCustom: () -> Unit,
 ) {
-    val glass = LocalUiStyle.current == UiStyle.ChatGPT
+    val glass = false
     // 副标题带「几个可用」：进这一页最想知道的就是有没有能用的
     val usableProviders = state.providers.count { it.usableCount > 0 }
     val subtitle = if (state.providers.isEmpty()) {

@@ -253,7 +253,7 @@ private fun AppRoot(viewModel: AppViewModel, state: AppUiState) {
 
     // Miuix 风格自带 HyperOS 底栏；ChatGPT 风格用悬浮的玻璃胶囊底栏
     val miuix = state.uiStyle == UiStyle.Miuix
-    val chatgpt = state.uiStyle == UiStyle.ChatGPT
+    val chatgpt = false
     // 玻璃风格的柔光底由根容器统一铺：Scaffold 自己保持透明，否则底栏那一块
     // 会被 containerColor 涂成实色，和页面的渐变接不上（实机上就是「底栏和页面不是一个底色」）。
     Box(
