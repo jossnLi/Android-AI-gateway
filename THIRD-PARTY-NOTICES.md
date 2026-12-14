@@ -227,6 +227,46 @@
   构建时排除了它声明的 `material3-window-size-class`（字节码未引用，且会把 Material3 顶到 alpha 版）。
   完整许可证文本见：https://github.com/compose-miuix-ui/miuix/blob/main/LICENSE
 
+### 14. magpie-community/plugins
+
+- 地址：https://github.com/magpie-community/plugins
+- 作者：magpie-community contributors
+- 许可证：MIT
+- 借鉴内容（OpenCode Zen 通道，**仅目录与协议事实，未复制任何代码**）：
+  - `GET /zen/v1/models` 的目录形状：每个模型自带 `api` 协议段
+    （`chat-completions` / `messages` / `responses` / `generate-content`）与 `recommended_api`，
+    同一个 Key 下不同模型必须走不同协议（`core/.../provider/opencodezen/ZenCatalog.kt`）
+  - 端点与鉴权事实：协议路径在 `/zen/v1` 下，鉴权用用户自己的 API Key（Bearer）
+  - **明确未借鉴**：其 `zen-free` 包用公共 `public` 凭据 + 冒充 OpenCode 客户端的请求头，
+    去访问「仅限 OpenCode 内使用」的免费模型，属于绕过上游的使用限制；
+    本项目不实现、不分发该凭据，只用用户自己的 API Key
+
+  按 MIT 要求，随附其许可全文：
+
+  ```
+  MIT License
+
+  Copyright (c) 2026 magpie-community contributors
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+  ```
+
 ## 二、官方文档与官方客户端（非代码借鉴）
 
 | 来源 | 用途 | 位置 |

@@ -48,6 +48,7 @@
 │  antigravity: Gemini 风格 → OpenAI（双向翻译）      │
 │  loomy:       近乎直通（HTTP 200 + 业务码陷阱）      │
 │  raccoon:     小浣熊（OpenAI 结构包在 data 里）       │
+│  opencode-zen: 目录分流 → chat/messages/responses  │
 │  custom:*:    纯直通                              │
 └───────────────┬─────────────────────────────────┘
                 ▼
@@ -90,6 +91,7 @@
 | `usage/ModelHealthWindow.kt` | 供应商 × 模型的近期健康窗口（最近 50 次）：成功率、耗时/TTFB 的 p50/p95（**nearest-rank，不做插值**）、失败原因 Top-5；仅内存 | 由 `recordCall` 统一写入，**不受「调用记录开关」影响**（它是排障视图，不占存储） |
 | `pool/AccountPool.kt` | 账号池：选号（优先级→余额）、硬禁用（disabled）、本地冷却（`coolDown`/`isCooling`，默认 15s，仅内存）、持久化 | 冷却不改变 enabled/disabled（界面仍显示可用），到期自动恢复；重新登录/换新凭证与删除账号都会清掉冷却 |
 | `protocol/OpenAiGemini.kt` | OpenAI⇄Gemini 双向转换（Antigravity 专用）：严格 user/model 角色交替、tool 聚合、thinking、safetySettings | **上游强制要求 contents 角色交替**，连续同 role 会 400 |
+| `protocol/OpenAiAnthropic.kt` | OpenAI Chat → Anthropic Messages（**出站方向**）：system 独立、tool_result 并入 user、`required`→`any`、Anthropic SSE → OpenAI chunk | 与 `AnthropicMessages.kt`（入站方向）**方向相反，不能混用**；`max_tokens` 必填；`message_delta` 的 usage 只带累计 output_tokens，须与 `message_start` 的 input_tokens 合并 |
 | `provider/Provider.kt` | Provider 接口 + AuthKind 枚举 | 抽象边界，勿随意扩接口 |
 | `provider/ChatCall.kt` | 上游响应封装（stream/aggregated/failure 三态） | |
 | `provider/StreamSupport.kt` | `LineTransformStream`（逐行翻译）、`OpenAiSseAggregator`（SSE聚合/completionAsSse/isEmptyCompletion） | SSE 帧必须以 `\n\n` 结尾 |
@@ -113,6 +115,7 @@
 | `provider/trae/` | 字节 Trae SOLO 通道（最重的协议转换）| |
 | `provider/loomy/` | 讯飞 Loomy（HTTP 200 + 业务码陷阱）| 模型目录 `modalities.input` 的 audio 位要采集，转写靠它路由 |
 | `provider/raccoon/` | 商汤小浣熊（`xiaohuanxiong.com`，web 通道，网页回调登录）| OpenAI 结构包在 `data` 里、`delta` 是字符串；字段用标准名（v2 是 LiteLLM 层，`max_new_tokens` 会被 500 拒）；有积分余额接口 |
+| `provider/opencodezen/` | OpenCode Zen（`opencode.ai/zen`，用户自己的 API Key）| **一个 Key 后面不是一种协议**：先读 `/zen/v1/models` 的 `api` 段，再按模型选 chat-completions / messages / responses；目录公开可读，没加账号也能列模型；`generate-content`（Gemini）只登记不承接 |
 | `provider/custom/` | 任意 OpenAI 兼容中转站 | 一个 key = 一个账号 |
 | `store/KeyValueStore.kt` | 存储抽象（App 侧用 EncryptedSharedPreferences 实现）；`flush()` 默认空实现，供合并提交型存储强刷 | |
 | `store/BatchedKeyValueStore.kt` | 把 `logs/`、`usage/`、`clientkey/` 写入合并后交后台线程提交；凭证/设置/登录态仍同步落盘 | **读己所写**（未提交值先查内存）、**不丢写**（提交成功才按值摘除）、提交失败留待下轮不重试风暴；代价是提交窗口内的数据只存在内存里，靠 `flush()` 兜底 |
@@ -202,6 +205,7 @@ call/...                           # 调用日志
 | Antigravity | `antigravity` | OAuth loopback 51121 | `cloudcode-pa.googleapis.com` | Gemini 风格：role 用 user/model；schema 不支持 const/$ref；contents 必须严格交替；tool 参数名是 parametersJsonSchema；response.result 必须是字符串 |
 | Loomy | `loomy` | 手机短信 | `xfinfr.com` | 鉴权失败是 **HTTP 200 + 业务码**，不是 4xx |
 | 小浣熊 | `raccoon` | 网页回调（`/code/authorize` → `authorization_code`） | `xiaohuanxiong.com`（web 通道） | 登录 URL **不能带 `login_source=desktop`**（否则走 `office-raccoon://` 分支跳不回来）；对话走 v2（LiteLLM 层）：字段用标准名（`max_new_tokens` 会被 500 拒）、`delta` 是**字符串**不是对象；有积分余额/流水接口；「签到」实为桌面端登录奖励，须带 `X-Client-Platform`/`X-Client-Version` 才会发放 |
+| OpenCode Zen | `opencode-zen` | API Key（`opencode.ai/auth` 生成） | `opencode.ai/zen/v1` | **协议按模型分流**：目录 `api` 段决定走 `chat-completions` / `messages` / `responses`；Claude 走 `/messages`（带 `anthropic-version`，Bearer 与 `x-api-key` 双发）；GPT 走 `/responses`；Gemini 只有 `generate-content`，网关不承接；401 才是 Key 失效，403 是模型级策略（不能硬禁用） |
 | 自定义 | `custom:<key>` | API Key | 用户填的 baseUrl | 无 |
 
 ---

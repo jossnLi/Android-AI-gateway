@@ -7,6 +7,7 @@ import dev.aigw.app.ui.providers.codebuddy.CodeBuddyUi
 import dev.aigw.app.ui.providers.custom.CustomUi
 import dev.aigw.app.ui.providers.kiro.KiroUi
 import dev.aigw.app.ui.providers.loomy.LoomyUi
+import dev.aigw.app.ui.providers.opencodezen.OpenCodeZenUi
 import dev.aigw.app.ui.providers.raccoon.RaccoonUi
 import dev.aigw.app.ui.providers.trae.TraeUi
 
@@ -26,6 +27,7 @@ object ProviderUiRegistry {
         ChatGPTUi,
         RaccoonUi,
         KiroUi,
+        OpenCodeZenUi,
     ).associateBy { it.id }
 
     private val customCache = ConcurrentHashMap<String, ProviderUi>()

@@ -2140,6 +2140,8 @@ class GatewayEngine(
             // 当成模型名发给上游，Trae 直接以 4001「param is invalid」拒绝）
             lower.startsWith("trae-") -> "trae"
             lower in listOf("loomy", "iflytek", "spark", "xf") -> "loomy"
+            // OpenCode Zen：模型页展示的完整前缀是 opencode-zen/，这里再给两个顺手可写的短前缀
+            lower == "zen" || lower == "opencode" || lower == "opencode-zen" -> "opencode-zen"
             else -> if (lower.startsWith("custom:")) lower else null
         }
     }
