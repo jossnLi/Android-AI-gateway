@@ -23,6 +23,9 @@ class TraeModelCatalog(
     var lastError: String = ""
         private set
 
+    var lastErrorKind: TraeErrorKind? = null
+        private set
+
     /**
      * 取模型清单。没有可用账号时返回空列表，不发请求。
      */
@@ -31,6 +34,7 @@ class TraeModelCatalog(
         // 否则上一次的失败会被后面命中 TTL 缓存的调用沿用，界面会一直标「缓存」。
         fromFallback = false
         lastError = ""
+        lastErrorKind = null
         val now = nowMillis()
         cached?.let { if (now - fetchedAt < TTL_MILLIS) return it }
 
@@ -57,12 +61,14 @@ class TraeModelCatalog(
                 fetchedAt = now
                 lastFailureAt = 0L
                 lastError = ""
+                lastErrorKind = null
                 fromFallback = false
                 fetched
             }
         } catch (e: Exception) {
             lastFailureAt = now
             lastError = e.message.orEmpty()
+            lastErrorKind = (e as? TraeHttpException)?.kind
             fromFallback = true
             cached ?: emptyList()
         }

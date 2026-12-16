@@ -103,7 +103,19 @@ class TraeProvider(
         val trae = account?.let { parseOrNull(it) }
         val region = regionOfAccount(account)
         val catalog = catalog(region)
-        val models = catalog.models(trae)
+        var models = catalog.models(trae)
+        if (models.isEmpty() &&
+            catalog.lastErrorKind == TraeErrorKind.SESSION_DEAD &&
+            trae != null &&
+            trae.refreshToken.isNotEmpty()
+        ) {
+            val refreshed = runCatching { authClientSingleton.exchangeToken(trae) }.getOrNull()
+            if (refreshed != null && refreshed.accessToken.isNotEmpty()) {
+                hooks.onAccountUpdated(toProviderAccount(refreshed))
+                catalog.invalidate()
+                models = catalog.models(refreshed)
+            }
+        }
         return ProviderModelCatalogView(
             models = models.map { model ->
                 // 倍率不是上游字段（get_detail_param 不返回），取自本地维护的 ModelRates 参考表；

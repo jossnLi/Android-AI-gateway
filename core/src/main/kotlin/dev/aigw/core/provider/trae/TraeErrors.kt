@@ -112,6 +112,8 @@ object TraeErrors {
         val code = extractCode(body)
         return when {
             status == 401 -> TraeErrorKind.SESSION_DEAD
+            status == 403 && body.contains("not able to authenticate", ignoreCase = true) ->
+                TraeErrorKind.SESSION_DEAD
             status == 404 -> TraeErrorKind.NOT_FOUND
             status == 429 -> TraeErrorKind.SOFT_RATE
             status in 500..599 -> TraeErrorKind.SERVER

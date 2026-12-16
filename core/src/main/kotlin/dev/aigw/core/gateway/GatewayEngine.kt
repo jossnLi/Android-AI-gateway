@@ -1707,17 +1707,34 @@ class GatewayEngine(
         val jobs = ArrayList<Thread>()
 
         for (region in regionAware.regions()) {
-            val picked = pickAccount(provider.id, region = region) ?: continue
+            val firstPicked = pickAccount(provider.id, region = region) ?: continue
             started.add(region)
             jobs.add(
                 Thread {
                     val startedAt = now()
-                    try {
-                        views[region] = fetchCatalog(provider, picked)
-                    } catch (e: Exception) {
-                        val message = e.message ?: "拉取失败"
-                        failures[region] = message
-                        logWarn("拉取模型目录失败（${provider.id}/$region，${now() - startedAt}ms）：$message")
+                    val tried = HashSet<String>()
+                    var candidate: ProviderAccount? = firstPicked
+                    while (candidate != null) {
+                        tried.add(candidate.uid)
+                        try {
+                            val view = fetchCatalog(provider, candidate)
+                            if (view.models.isNotEmpty() || view.error.isEmpty()) {
+                                views[region] = view
+                                break
+                            }
+                            failures[region] = view.error
+                            val next = pickAccount(provider.id, exclude = tried, region = region)
+                            if (next == null) {
+                                views[region] = view
+                                break
+                            }
+                            candidate = next
+                        } catch (e: Exception) {
+                            val message = e.message ?: "拉取失败"
+                            failures[region] = message
+                            logWarn("拉取模型目录失败（${provider.id}/$region，${now() - startedAt}ms）：$message")
+                            candidate = pickAccount(provider.id, exclude = tried, region = region)
+                        }
                     }
                 }.apply {
                     isDaemon = true
