@@ -95,4 +95,23 @@ class TodayPureTest {
         assertEquals("先思考", parsed.thinking)
         assertEquals("你好世界", parsed.answer)
     }
+
+    @Test
+    fun `TodayCredential 显式JSON序列化包含完整字段名且往返无损`() {
+        val cred = TodayCredential(
+            site = "cn",
+            access = "jwt_abc",
+            refresh = "better-auth.session_token=xyz",
+            expires = 1_800_000_000_000L,
+            uid = "u_1",
+            accountId = "13800138000",
+            deviceId = "web_123",
+            mainConversationId = "conv_1",
+        )
+        val json = cred.toJson()
+        assertTrue(json.contains("\"access\":\"jwt_abc\""))
+        assertTrue(json.contains("\"refresh\":\"better-auth.session_token=xyz\""))
+        val restored = TodayCredential.fromProviderAccount(cred.toProviderAccount())
+        assertEquals(cred, restored)
+    }
 }

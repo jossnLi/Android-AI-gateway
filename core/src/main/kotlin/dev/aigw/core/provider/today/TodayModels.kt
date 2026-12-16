@@ -1,6 +1,5 @@
 package dev.aigw.core.provider.today
 
-import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import dev.aigw.core.provider.ProviderAccount
@@ -92,7 +91,16 @@ data class TodayCredential(
     val deviceId: String = "",
     val mainConversationId: String = "",
 ) {
-    fun toJson(): String = GSON.toJson(this)
+    fun toJson(): String = JsonObject().apply {
+        addProperty("site", site)
+        addProperty("access", access)
+        addProperty("refresh", refresh)
+        addProperty("expires", expires)
+        addProperty("uid", uid)
+        addProperty("accountId", accountId)
+        addProperty("deviceId", deviceId)
+        addProperty("mainConversationId", mainConversationId)
+    }.toString()
 
     fun toProviderAccount(existingNickname: String? = null): ProviderAccount {
         val cleanUid = uid.ifBlank { accountId.ifBlank { "today-$site" } }
@@ -107,8 +115,6 @@ data class TodayCredential(
     }
 
     companion object {
-        private val GSON = Gson()
-
         fun fromProviderAccount(account: ProviderAccount): TodayCredential? {
             val raw = account.secret.trim()
             if (raw.isEmpty()) return null

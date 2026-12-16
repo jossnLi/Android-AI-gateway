@@ -49,8 +49,7 @@ object TodayPure {
         val bits = token.trim().split('.')
         if (bits.size < 2) return null
         return runCatching {
-            val padded = bits[1].replace('-', '+').replace('_', '/')
-            val decoded = String(Base64.getDecoder().decode(padded), Charsets.UTF_8)
+            val decoded = String(Base64.getUrlDecoder().decode(bits[1]), Charsets.UTF_8)
             val exp = JsonParser.parseString(decoded).asJsonObject.get("exp")
             if (exp != null && exp.isJsonPrimitive) exp.asLong * 1000L else null
         }.getOrNull()

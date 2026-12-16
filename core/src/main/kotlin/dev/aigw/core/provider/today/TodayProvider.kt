@@ -308,27 +308,54 @@ class TodayProvider internal constructor(
         val wantStream = isStreamingBody(openAiBody)
 
         return try {
-            val auth = resolveRuntimeAuth(cred, site)
-            val option = resolveOptionEntry(auth, requestedModel)
-            val prompt = TodayPure.promptFromMessages(messages, includeSystem = true)
-            val files = uploadAttachments(auth, messages)
-            if (prompt.isEmpty() && files.isEmpty()) {
-                return FailedChatCall(400, "没有可用的用户消息内容")
-            }
-
-            val body = TodayPure.bodyForPrompt(prompt, files)
-            val clientMessageId = UUID.randomUUID().toString()
-
-            if (wantStream) {
-                openStreamingChat(auth, requestedModel, option, clientMessageId, body)
-            } else {
-                executeAggregatedChat(auth, requestedModel, option, clientMessageId, body, prompt)
-            }
+            executeOpenChat(cred, site, account, requestedModel, messages, wantStream)
         } catch (e: TodayApiException) {
+            if ((e.status == 401 || e.status == 403) && cred.refresh.isNotEmpty()) {
+                val refreshed = runCatching {
+                    val exchanged = http.exchangeToken(site, cred.refresh)
+                    val updatedCred = cred.copy(access = exchanged.token, expires = exchanged.expiresMs)
+                    hooks.onAccountUpdated?.invoke(updatedCred.toProviderAccount(account.nickname))
+                    updatedCred
+                }.getOrNull()
+                if (refreshed != null) {
+                    return runCatching {
+                        executeOpenChat(refreshed, site, account, requestedModel, messages, wantStream)
+                    }.getOrElse { retryErr ->
+                        val status = (retryErr as? TodayApiException)?.status?.takeIf { it > 0 } ?: 502
+                        FailedChatCall(status, retryErr.message ?: "Today 请求失败")
+                    }
+                }
+            }
             val status = if (e.status > 0) e.status else 502
             FailedChatCall(status, e.message ?: "Today 请求失败")
         } catch (e: Exception) {
             FailedChatCall(502, e.message ?: "Today 请求失败")
+        }
+    }
+
+    private fun executeOpenChat(
+        cred: TodayCredential,
+        site: TodaySite,
+        account: ProviderAccount,
+        requestedModel: String,
+        messages: JsonArray,
+        wantStream: Boolean,
+    ): ChatCall {
+        val auth = resolveRuntimeAuth(cred, site)
+        val option = resolveOptionEntry(auth, requestedModel)
+        val prompt = TodayPure.promptFromMessages(messages, includeSystem = true)
+        val files = uploadAttachments(auth, messages)
+        if (prompt.isEmpty() && files.isEmpty()) {
+            return FailedChatCall(400, "没有可用的用户消息内容")
+        }
+
+        val body = TodayPure.bodyForPrompt(prompt, files)
+        val clientMessageId = UUID.randomUUID().toString()
+
+        return if (wantStream) {
+            openStreamingChat(auth, requestedModel, option, clientMessageId, body)
+        } else {
+            executeAggregatedChat(auth, requestedModel, option, clientMessageId, body, prompt)
         }
     }
 
