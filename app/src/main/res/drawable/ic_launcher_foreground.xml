@@ -1,24 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- AI 聚合网关图标：中心一个「网关」方块，6 个来源节点环绕并由连线汇聚到它。
-     中心用圆角方块、外围用圆点，形态区分开，避免整体读成「加号」。
-     配色沿用深色底 + 绿色（#0A0B0D / #32F08C / #239A5D）。 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- 汇聚连线（暗绿，画在节点之下） -->
+
+    <!-- 中心橙色 8 芒星 -->
     <path
-        android:strokeColor="#239A5D"
-        android:strokeWidth="3"
+        android:strokeColor="#FB8B20"
+        android:strokeWidth="2.6"
         android:strokeLineCap="round"
-        android:pathData="M54,41 L54,33 M65.26,47.5 L72.19,43.5 M65.26,60.5 L72.19,64.5 M54,67 L54,75 M42.74,60.5 L35.81,64.5 M42.74,47.5 L35.81,43.5" />
-    <!-- 中心网关：26x26 圆角方块 -->
-    <path
-        android:fillColor="#32F08C"
-        android:pathData="M48,41 L60,41 A7,7 0 0 1 67,48 L67,60 A7,7 0 0 1 60,67 L48,67 A7,7 0 0 1 41,60 L41,48 A7,7 0 0 1 48,41 Z" />
-    <!-- 6 个来源节点（半径 6，距中心 27） -->
-    <path
-        android:fillColor="#32F08C"
-        android:pathData="M48,27 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0 Z M71.38,40.5 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0 Z M71.38,67.5 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0 Z M48,81 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0 Z M24.62,67.5 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0 Z M24.62,40.5 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0 Z" />
+        android:pathData="M54,44.76 L54,63.24 M44.76,54 L63.24,54 M47.4,47.4 L60.6,60.6 M60.6,47.4 L47.4,60.6" />
+
+    <!-- 外围黑色对称花瓣结（上、右两组曲线） -->
+    <group>
+        <path
+            android:strokeColor="#111111"
+            android:strokeWidth="2.8"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M62.36,28.04 C60.97,27.67 57.04,25.36 54.00,25.84 C50.96,26.32 45.93,27.86 44.10,30.90 C42.27,33.94 44.36,40.91 43.00,44.10 C41.64,47.29 37.13,49.05 35.96,50.04" />
+        <path
+            android:strokeColor="#111111"
+            android:strokeWidth="2.8"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M47.40,36.40 C48.57,36.77 51.14,39.26 54.44,38.60 C57.74,37.94 63.42,32.62 67.20,32.44 C70.98,32.26 74.83,33.91 77.10,37.50 C79.37,41.09 81.02,48.39 80.84,54.00 C80.66,59.61 77.83,67.57 76.00,71.16 C74.17,74.75 70.87,74.83 69.84,75.56" />
+    </group>
+
+    <!-- 旋转 180° 得到下、左两组对称曲线 -->
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:rotation="180">
+        <path
+            android:strokeColor="#111111"
+            android:strokeWidth="2.8"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M62.36,28.04 C60.97,27.67 57.04,25.36 54.00,25.84 C50.96,26.32 45.93,27.86 44.10,30.90 C42.27,33.94 44.36,40.91 43.00,44.10 C41.64,47.29 37.13,49.05 35.96,50.04" />
+        <path
+            android:strokeColor="#111111"
+            android:strokeWidth="2.8"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M47.40,36.40 C48.57,36.77 51.14,39.26 54.44,38.60 C57.74,37.94 63.42,32.62 67.20,32.44 C70.98,32.26 74.83,33.91 77.10,37.50 C79.37,41.09 81.02,48.39 80.84,54.00 C80.66,59.61 77.83,67.57 76.00,71.16 C74.17,74.75 70.87,74.83 69.84,75.56" />
+    </group>
 </vector>
