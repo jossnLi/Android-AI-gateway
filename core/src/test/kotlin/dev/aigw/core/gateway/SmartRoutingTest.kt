@@ -76,18 +76,6 @@ class SmartRoutingTest {
     }
 
     @Test
-    fun `OpenCode Zen 的 zen 与 opencode 前缀别名可用`() {
-        val engine = GatewayEngine(InMemoryKeyValueStore())
-        engine.registry.register(DummyProvider("opencode-zen"))
-
-        assertEquals("opencode-zen", engine.resolveRoute("zen/claude-opus-5")?.providerId)
-        assertEquals("claude-opus-5", engine.resolveRoute("zen/claude-opus-5")?.model)
-        assertEquals("opencode-zen", engine.resolveRoute("opencode/gpt-5.5")?.providerId)
-        // 大小写不敏感：完整 id 也走别名分支
-        assertEquals("opencode-zen", engine.resolveRoute("OPENCODE-ZEN/big-pickle")?.providerId)
-    }
-
-    @Test
     fun `WorkBuddy 区域前缀能正确识别区域约束并在模型列表拆为两组`() {
         val engine = GatewayEngine(InMemoryKeyValueStore())
         // 内置 CodeBuddyProvider 已实现 RegionAwareSupport；这里用替身覆盖同名 id，

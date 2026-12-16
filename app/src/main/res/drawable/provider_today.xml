@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <path
+        android:strokeColor="#FB8B20"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:pathData="M54,44.76 L54,63.24 M44.76,54 L63.24,54 M47.4,47.4 L60.6,60.6 M60.6,47.4 L47.4,60.6" />
+
+    <group>
+        <path
+            android:strokeColor="#111111"
+            android:strokeWidth="3.4"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M62.36,28.04 C60.97,27.67 57.04,25.36 54.00,25.84 C50.96,26.32 45.93,27.86 44.10,30.90 C42.27,33.94 44.36,40.91 43.00,44.10 C41.64,47.29 37.13,49.05 35.96,50.04" />
+        <path
+            android:strokeColor="#111111"
+            android:strokeWidth="3.4"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M47.40,36.40 C48.57,36.77 51.14,39.26 54.44,38.60 C57.74,37.94 63.42,32.62 67.20,32.44 C70.98,32.26 74.83,33.91 77.10,37.50 C79.37,41.09 81.02,48.39 80.84,54.00 C80.66,59.61 77.83,67.57 76.00,71.16 C74.17,74.75 70.87,74.83 69.84,75.56" />
+    </group>
+
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:rotation="180">
+        <path
+            android:strokeColor="#111111"
+            android:strokeWidth="3.4"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M62.36,28.04 C60.97,27.67 57.04,25.36 54.00,25.84 C50.96,26.32 45.93,27.86 44.10,30.90 C42.27,33.94 44.36,40.91 43.00,44.10 C41.64,47.29 37.13,49.05 35.96,50.04" />
+        <path
+            android:strokeColor="#111111"
+            android:strokeWidth="3.4"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M47.40,36.40 C48.57,36.77 51.14,39.26 54.44,38.60 C57.74,37.94 63.42,32.62 67.20,32.44 C70.98,32.26 74.83,33.91 77.10,37.50 C79.37,41.09 81.02,48.39 80.84,54.00 C80.66,59.61 77.83,67.57 76.00,71.16 C74.17,74.75 70.87,74.83 69.84,75.56" />
+    </group>
+</vector>
