@@ -54,7 +54,15 @@ fun ModelPricingScreen(state: AppUiState, viewModel: AppViewModel, onBack: () ->
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(4.dp))
-            OutlineActionButton("添加模型价格") { editing = "" to null }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                OutlineActionButton("添加模型价格", modifier = Modifier.weight(1f)) { editing = "" to null }
+                OutlineActionButton("导入内置价格", modifier = Modifier.weight(1f)) {
+                    viewModel.updatePricing(state.pricing.mergedWithBuiltin())
+                }
+            }
         }
 
         if (state.pricing.prices.isEmpty()) {

@@ -67,6 +67,19 @@ class ModelPricingTest {
         assertNull(PricingTable().priceOf("trae/glm-5.3"))
     }
 
+    @Test
+    fun `builtin 与 mergedWithBuiltin 支持内置价格与大小写不敏感匹配`() {
+        val builtin = PricingTable.builtin()
+        assertTrue(builtin.prices.isNotEmpty())
+        assertEquals(ModelPrice(3.0, 15.0, 0.3, 3.75), builtin.priceOf("trae/claude-sonnet-4-5"))
+        assertEquals(ModelPrice(0.0, 0.0, 0.0, 0.0), builtin.priceOf("loomy/GLM-5.3-Flash"))
+
+        val customPrice = ModelPrice(99.0, 99.0, 99.0, 99.0)
+        val merged = PricingTable().withPrice("claude-sonnet-4-5", customPrice).mergedWithBuiltin()
+        assertEquals(customPrice, merged.priceOf("claude-sonnet-4-5"))
+        assertEquals(ModelPrice(1.25, 10.0, 0.125, 1.25), merged.priceOf("gpt-5"))
+    }
+
     // ---- 序列化 ----
 
     @Test
