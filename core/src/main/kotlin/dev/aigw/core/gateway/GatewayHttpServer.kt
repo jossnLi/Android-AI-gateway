@@ -76,6 +76,12 @@ class GatewayHttpServer(
                 session.method == NanoHTTPD.Method.GET && uri == "/v1/models" -> models(session)
                 session.method == NanoHTTPD.Method.GET && (uri == "/v1/credits" || uri == "/credits" || uri == "/v1/v1/credits") -> credits(session)
                 session.method == NanoHTTPD.Method.GET && uri == "/api/usage/token" -> usageToken(session)
+                session.method == NanoHTTPD.Method.GET &&
+                    (uri == "/v1/dashboard/billing/subscription" || uri == "/dashboard/billing/subscription") ->
+                    billingSubscription(session)
+                session.method == NanoHTTPD.Method.GET &&
+                    (uri == "/v1/dashboard/billing/usage" || uri == "/dashboard/billing/usage") ->
+                    billingUsage(session)
                 // 可观测内部 API：均只给本机（凭据信息与账号昵称不外泄到局域网）
                 session.method == NanoHTTPD.Method.GET && uri == "/v1/health" -> health(session)
                 session.method == NanoHTTPD.Method.GET && uri == "/v1/route" -> routePreview(session)
@@ -1765,6 +1771,81 @@ class GatewayHttpServer(
     }
 
     /**
+     * `GET /v1/dashboard/billing/subscription`：OpenAI 标准订阅/总额度查询接口，供第三方 Agent 查余额。
+     */
+    private fun billingSubscription(session: NanoHTTPD.IHTTPSession): NanoHTTPD.Response {
+        val auth = checkAuth(session)
+        if (!auth.ok) return unauthorized(session)
+        val refresh = session.parms["refresh"] == "true"
+        val snapshot = runCatching { JsonParser.parseString(creditSnapshot(refresh)).asJsonObject }.getOrNull()
+        val keyLimitMicros = auth.clientKey?.limits?.firstOrNull { it.maxCostMicros > 0L }?.maxCostMicros ?: 0L
+        val totalCostUsd = engine.callLogStore.totalStats().costMicros / 1_000_000.0
+        val hardLimitUsd = if (keyLimitMicros > 0L) {
+            keyLimitMicros / 1_000_000.0
+        } else {
+            val avail = snapshot?.longOrNull("totalCredits") ?: 0L
+            if (avail > 0L) avail.toDouble() else totalCostUsd.coerceAtLeast(100.0)
+        }
+        val body = JsonObject().apply {
+            addProperty("object", "billing_subscription")
+            addProperty("has_payment_method", true)
+            addProperty("soft_limit_usd", hardLimitUsd)
+            addProperty("hard_limit_usd", hardLimitUsd)
+            addProperty("system_hard_limit_usd", hardLimitUsd)
+            addProperty("access_until", 4_102_444_800L)
+            addProperty("total_credits", snapshot?.longOrNull("totalCredits") ?: 0L)
+            addProperty("credits_known", snapshot?.boolOrNull("creditsKnown") == true)
+            add("units", snapshot?.objOrNull("units") ?: JsonObject())
+            add("providers", snapshot?.arrayOrNull("providers") ?: JsonArray())
+        }
+        return json(200, body.toString())
+    }
+
+    /**
+     * `GET /v1/dashboard/billing/usage`：OpenAI 标准用量查询接口（`total_usage` 单位为美分），供第三方 Agent 查询。
+     */
+    private fun billingUsage(session: NanoHTTPD.IHTTPSession): NanoHTTPD.Response {
+        val auth = checkAuth(session)
+        if (!auth.ok) return unauthorized(session)
+        val now = System.currentTimeMillis()
+        val today = engine.callLogStore.todayStats(now)
+        val total = engine.callLogStore.totalStats()
+        val keyUsedMicros = auth.clientKey?.let { engine.clientKeyUsage.usageOf(it.id).costMicros }
+        val totalCostUsd = (keyUsedMicros ?: total.costMicros) / 1_000_000.0
+        val dailyCosts = JsonArray().apply {
+            engine.callLogStore.dailyStats(now, 30).forEach { day ->
+                add(
+                    JsonObject().apply {
+                        addProperty("timestamp", now / 1000L)
+                        add(
+                            "line_items",
+                            JsonArray().apply {
+                                add(
+                                    JsonObject().apply {
+                                        addProperty("name", "gateway")
+                                        addProperty("cost", day.costMicros / 10_000.0)
+                                    },
+                                )
+                            },
+                        )
+                    },
+                )
+            }
+        }
+        val body = JsonObject().apply {
+            addProperty("object", "list")
+            addProperty("total_usage", totalCostUsd * 100.0)
+            add("daily_costs", dailyCosts)
+            addProperty("total_cost_usd", total.costMicros / 1_000_000.0)
+            addProperty("today_cost_usd", today.costMicros / 1_000_000.0)
+            addProperty("total_tokens", total.totalTokens)
+            addProperty("today_tokens", today.totalTokens)
+            addProperty("unpriced_calls", total.unpriced)
+        }
+        return json(200, body.toString())
+    }
+
+    /**
      * `GET /v1/usage/requests`：逐条调用记录（新→旧），供外部面板脱离 App 展示。
      * 只给本机：含账号昵称与请求摘要。
      */
@@ -2409,6 +2490,8 @@ class GatewayHttpServer(
         private val LOCAL_FREE_PATHS = setOf(
             "/v1/credits", "/credits", "/v1/v1/credits", "/healthz",
             "/v1/health", "/v1/route", "/v1/usage", "/v1/usage/requests", "/v1/limit",
+            "/v1/dashboard/billing/subscription", "/dashboard/billing/subscription",
+            "/v1/dashboard/billing/usage", "/dashboard/billing/usage",
             "/metrics",
         )
 

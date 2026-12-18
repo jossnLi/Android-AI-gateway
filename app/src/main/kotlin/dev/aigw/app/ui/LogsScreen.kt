@@ -35,6 +35,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -43,6 +44,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -69,7 +71,10 @@ import dev.aigw.app.ui.theme.WarningAmber
 import dev.aigw.core.gateway.GatewaySettings
 import dev.aigw.core.usage.CallRecord
 import dev.aigw.core.usage.CallStatus
+import dev.aigw.core.usage.PricingTable
+import dev.aigw.core.usage.costOf
 import dev.aigw.core.usage.formatMicroUsd
+import dev.aigw.core.usage.toMicroUsd
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -231,7 +236,7 @@ fun LogsScreen(state: AppUiState, viewModel: AppViewModel) {
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Text(
-                            text = if (showLogSettings) "收起设置" else "日志设置",
+                            text = "日志设置",
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -239,21 +244,28 @@ fun LogsScreen(state: AppUiState, viewModel: AppViewModel) {
                 }
             }
             if (showLogSettings) {
-                // 面板与当前标签无关：两个标签看到完全相同的设置。
-                // 此前内容随标签切换（调用记录给归档/保留/清空，请求日志只给容量/清空），
-                // 导致「这个设置只有某个标签才有」的困惑——同类返工已发生两次。
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        // 面板较长，限高 + 可滚动，避免挤掉下面的列表
-                        .heightIn(max = 360.dp)
-                        .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    DiagnosticsSettings(state, viewModel)
-                    CallLogSettings(state, viewModel)
-                    RequestLogSettings(state, viewModel)
-                }
+                AlertDialog(
+                    onDismissRequest = { showLogSettings = false },
+                    title = { Text("日志设置") },
+                    text = {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(max = 420.dp)
+                                .verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            DiagnosticsSettings(state, viewModel)
+                            CallLogSettings(state, viewModel)
+                            RequestLogSettings(state, viewModel)
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = { showLogSettings = false }) {
+                            Text("关闭")
+                        }
+                    },
+                )
             }
             // 原来这里是「黑体大数字标题 + 四枚筛选胶囊 + 两行说明」，把首屏压掉近三成。
             // 现在压成一行灰字说明 + 一行筛选，数字并入说明句，标签与筛选紧贴列表。
@@ -308,6 +320,7 @@ fun LogsScreen(state: AppUiState, viewModel: AppViewModel) {
                         GroupedGlassItem(index = index, count = calls.size, verticalPadding = 4.dp) {
                             CallRow(
                                 record,
+                                pricing = state.pricing,
                                 onClick = { detail = record },
                                 // 长按只开确认框：删的是一条带完整原文的记录，误触代价太高
                                 onLongClick = { confirmDelete = true },
@@ -328,6 +341,7 @@ fun LogsScreen(state: AppUiState, viewModel: AppViewModel) {
                         SectionCard {
                             CallRow(
                                 record,
+                                pricing = state.pricing,
                                 onClick = { detail = record },
                                 // 长按只开确认框：删的是一条带完整原文的记录，误触代价太高
                                 onLongClick = { confirmDelete = true },
@@ -468,7 +482,12 @@ private fun GroupedGlassItem(
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
-private fun CallRow(record: CallRecord, onClick: () -> Unit, onLongClick: () -> Unit) {
+private fun CallRow(
+    record: CallRecord,
+    pricing: PricingTable,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -524,8 +543,21 @@ private fun CallRow(record: CallRecord, onClick: () -> Unit, onLongClick: () -> 
             if (record.retried) {
                 MetricChip("换号救回", "是", MaterialTheme.colorScheme.tertiary)
             }
-            if (record.costKnown) {
-                MetricChip("费用", formatMicroUsd(record.costMicros), MaterialTheme.colorScheme.primary)
+            val resolvedCostMicros = when {
+                record.costKnown -> record.costMicros
+                record.status == CallStatus.SUCCESS -> {
+                    costOf(
+                        price = pricing.priceOf(record.model),
+                        promptTokens = record.promptTokens,
+                        completionTokens = record.completionTokens,
+                        cacheReadTokens = record.cachedTokens,
+                        cacheWriteTokens = 0L,
+                    )?.let(::toMicroUsd)
+                }
+                else -> null
+            }
+            if (resolvedCostMicros != null) {
+                MetricChip("费用", formatMicroUsd(resolvedCostMicros), MaterialTheme.colorScheme.primary)
             } else if (record.status == CallStatus.SUCCESS) {
                 // 未配价格的模型不能显示成 0 元，否则用户会以为真的免费
                 MetricChip("费用", "未定价", MaterialTheme.colorScheme.onSurfaceVariant)

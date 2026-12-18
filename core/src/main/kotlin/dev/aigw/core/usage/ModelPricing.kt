@@ -109,9 +109,13 @@ data class PricingTable(val prices: Map<String, ModelPrice> = emptyMap()) {
             // DeepSeek
             "deepseek-chat" to ModelPrice(0.27, 1.1, 0.07, 0.27),
             "deepseek-v3" to ModelPrice(0.27, 1.1, 0.07, 0.27),
+            "deepseek-v3.1" to ModelPrice(0.27, 1.1, 0.07, 0.27),
             "deepseek-v3.2" to ModelPrice(0.27, 1.1, 0.07, 0.27),
             "deepseek-reasoner" to ModelPrice(0.55, 2.19, 0.14, 0.55),
             "deepseek-r1" to ModelPrice(0.55, 2.19, 0.14, 0.55),
+            "deepseek-v4-pro" to ModelPrice(0.55, 2.19, 0.14, 0.55),
+            "deepseek-v4" to ModelPrice(0.27, 1.1, 0.07, 0.27),
+            "deepseek-v4-lite" to ModelPrice(0.14, 0.55, 0.035, 0.14),
             "deepseek-v4.1-flash" to ModelPrice(0.14, 0.55, 0.035, 0.14),
             // 智谱 GLM
             "glm-5.4" to ModelPrice(0.6, 2.2, 0.15, 0.6),
@@ -126,14 +130,22 @@ data class PricingTable(val prices: Map<String, ModelPrice> = emptyMap()) {
             "qwen3.8-flash" to ModelPrice(0.05, 0.2, 0.0125, 0.05),
             "qwen-plus" to ModelPrice(0.4, 1.2, 0.1, 0.4),
             "qwen-turbo" to ModelPrice(0.05, 0.2, 0.0125, 0.05),
-            // Kimi / MiniMax / 豆包 Seed
+            // Kimi / MiniMax
             "kimi-k2.5" to ModelPrice(0.6, 2.5, 0.15, 0.6),
             "kimi-k2" to ModelPrice(0.6, 2.5, 0.15, 0.6),
             "minimax-m2.5" to ModelPrice(0.3, 1.2, 0.03, 0.3),
             "minimax-m2.1" to ModelPrice(0.3, 1.2, 0.03, 0.3),
+            // 混元 / 豆包 / 免费积分通道
+            "hy4-flash" to ModelPrice(0.0, 0.0, 0.0, 0.0),
+            "hy-image-3.5-preview" to ModelPrice(0.0, 0.0, 0.0, 0.0),
             "doubao-seed-2.0-code" to ModelPrice(0.5, 2.0, 0.125, 0.5),
             "doubao-seed-2.0-pro" to ModelPrice(0.5, 2.0, 0.125, 0.5),
+            "doubao-seed-2.0-lite" to ModelPrice(0.15, 0.6, 0.0375, 0.15),
+            "doubao-seedream-5.5" to ModelPrice(0.0, 0.0, 0.0, 0.0),
+            "doubao-seedream-5-lite" to ModelPrice(0.0, 0.0, 0.0, 0.0),
+            "seedance-2-0-fast" to ModelPrice(0.0, 0.0, 0.0, 0.0),
             "Seed-2.1-Code" to ModelPrice(0.5, 2.0, 0.125, 0.5),
+            "loomy/auto" to ModelPrice(0.0, 0.0, 0.0, 0.0),
         )
 
         fun builtin(): PricingTable = PricingTable(BUILTIN_PRICES)

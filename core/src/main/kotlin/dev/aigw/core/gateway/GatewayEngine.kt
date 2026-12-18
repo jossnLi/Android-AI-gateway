@@ -375,6 +375,7 @@ class GatewayEngine(
     private var pricingTable: dev.aigw.core.usage.PricingTable =
         store.read(dev.aigw.core.usage.PricingTable.STORE_KEY)
             ?.let { dev.aigw.core.usage.PricingTable.fromJson(it) }
+            ?.takeIf { it.prices.isNotEmpty() }
             ?: dev.aigw.core.usage.PricingTable.builtin()
 
     fun routingGroupSettings(): RoutingGroupSettings = routingGroups
